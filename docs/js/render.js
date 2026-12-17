@@ -103,7 +103,8 @@ export function renderSearches(own, starting, suggestions, onRemove) {
   byId("own-searches").replaceChildren(
     ...own.map((text) => {
       const li = chip(text);
-      const remove = Object.assign(document.createElement("button"), { className: "remove", textContent: "✕", type: "button" });
+      const remove = Object.assign(document.createElement("button"), { className: "remove", type: "button" });
+      remove.append(icon("x"));
       remove.setAttribute("aria-label", `Quitar ${text}`);
       remove.addEventListener("click", () => onRemove(text));
       li.append(remove);
@@ -113,4 +114,15 @@ export function renderSearches(own, starting, suggestions, onRemove) {
   if (!own.length) byId("own-searches").append(Object.assign(chip("Todavía no agregaste ninguno."), { className: "empty-chip" }));
   byId("starting-searches").replaceChildren(...starting.map(chip));
   byId("job-suggestions").replaceChildren(...suggestions.map((s) => new Option(s)));
+}
+
+/** A Lucide icon from the sprite in index.html. */
+export function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "i");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
 }
