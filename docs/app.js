@@ -133,7 +133,7 @@ function visibleJobs() {
 function render() {
   const jobs = allJobs();
   setText("count-mep", jobs.filter((j) => j.source === "mep" && j.relevant).length);
-  setText("count-externos", jobs.filter((j) => j.source === "externo").length);
+  setText("count-externo", jobs.filter((j) => j.source === "externo").length);
   setText("count-aplicadas", Object.keys(state.applied).length);
   setText(
     "status",
@@ -185,7 +185,7 @@ function renderCard(job) {
 function emptyMessage() {
   if (!state.loaded) return "Cargando…";
   if (state.view === "aplicadas") return "Todavía no marcó ninguna vacante como aplicada.";
-  if (state.view === "externos") return "No hay otras ofertas por ahora.";
+  if (state.view === "externo") return "No hay otras ofertas por ahora.";
   return "No hay vacantes que coincidan en este momento.";
 }
 

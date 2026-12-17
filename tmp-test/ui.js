@@ -19,9 +19,9 @@ const ext = { jobs: [ { id: "elempleo-1", title: "Asistente administrativa", com
   console.log("MEP relevant:", await page.$$eval(".card .title", e => e.map(x => x.textContent)));
   await page.screenshot({ path: "tmp-test/mep.png", fullPage: true });
   await page.uncheck("#only-relevant");
-  console.log("MEP all:", await page.$$eval(".card .title", e => e.map(x => x.textContent)));
+  console.log("MEP all:", JSON.stringify(await page.$$eval(".card .title", e => e.map(x => x.textContent))));
   await page.click(".card .toggle-applied");
-  await page.click('[data-view="externos"]');
+  await page.click('[data-view="externo"]');
   console.log("Ext:", await page.$$eval(".card .title", e => e.map(x => x.textContent)));
   await page.click('[data-view="aplicadas"]');
   await page.screenshot({ path: "tmp-test/applied.png", fullPage: true });
