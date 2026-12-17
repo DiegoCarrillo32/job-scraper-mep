@@ -1,100 +1,90 @@
-# Costa Rica MEP Job Scraper Bot 🇨🇷🤖
+# Vacantes para Mariana
 
-This is an automated web scraper and WhatsApp notification bot designed to monitor the [MEP (Ministerio de Educación Pública) Costa Rica](https://apps.mep.go.cr/formulario?shem=rimspwouoe) job portal. It constantly checks for newly posted job vacancies that match your specific criteria, and instantly alerts you via WhatsApp so you can apply immediately!
+Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, y marca a cuáles ya aplicó.
 
-## Features
-- **Dynamic Scraping:** Uses Playwright to interact with Blazor Server websockets.
-- **Advanced Filtering:** Filter by Region, Job Title (Clase de Puesto), Specialty (Especialidad), or any other column.
-- **Smart Fallbacks:** Can find regions by their exact ID or fallback to matching text.
-- **Anti-Spam Cache:** Keeps a persistent cache (`cache.json`) of notified jobs so you don't get spammed with the same job twice, even if your laptop restarts.
-- **WhatsApp Integration:** Can send alerts to your personal WhatsApp or directly to a Group Chat.
-- **Docker Support:** Runs seamlessly in the background on system startup.
+- **Página:** https://diegocarrillo32.github.io/job-scraper-mep/
+- **Portal del MEP:** https://apps.mep.go.cr/formulario?shem=rimspwouoe
 
----
+No hay servidor: todo corre en GitHub Actions y GitHub Pages, gratis en un repo público. Pages se configura en Settings → Pages → Deploy from a branch → `main` / `/docs`.
 
-## 🛠 Prerequisites
-You can run this bot locally on your machine or inside a Docker container.
-- [Node.js](https://nodejs.org/en) (v18+ recommended)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Optional, but highly recommended for background running)
+## Cómo funciona
 
----
+```
+GitHub Actions (cada 5 min, revisa 4 veces, una por minuto)
+  └─ src/main.js ── scraper.js ── abre el portal del MEP con Playwright
+                 ├─ matching.js ── clasifica cada vacante según config.json
+                 └─ jobsFile.js ── escribe data/mep.json (solo si cambió) → commit
 
-## ⚙️ Configuration (`config.json`)
-Before running the bot, you must set your target jobs in `config.json`. The file contains an array of objects, meaning you can configure the bot to search multiple different regions at the same time!
+Rutina externa (ofertas fuera del MEP) ── escribe data/externos.json → commit
 
-### Example Configuration:
-```json
-[
-  {
-    "regionalValue": "56",
-    "regionalTextValue": "San Carlos",
-    "filters": {
-      "Especialidad": [
-         "Labores Varias De Oficina", 
-         "Conserje"
-      ]
-    },
-    "whatsappNumber": "50612345678@c.us"
-  }
-]
+GitHub Pages (rama main, carpeta /docs) ── lee data/mep.json y data/externos.json del repo cada minuto
 ```
 
-### Config Options Explained:
-- **`regionalValue`**: The internal HTML value ID of the region dropdown (e.g. `"56"`). Leave this as `""` if you just want to use the text name.
-- **`regionalTextValue`**: The text name of the region. If the bot can't find `regionalValue` (because IDs change), it will search the dropdown text for this string instead.
-- **`filters`**: An object containing the columns you want to filter by. The key must match the exact table header (e.g., `"Especialidad"`, `"Clase de Puesto"`, `"Institución"`).
-  - You can pass a single string: `"Clase de Puesto": "Profesor"`
-  - Or an array for "OR" logic: `"Especialidad": ["Conserje", "Oficinista"]`
-  - Leave it completely empty `{}` to be alerted of **EVERY** job posted in that region.
-- **`whatsappNumber`**: Where to send the alert.
-  - **Individual Contact:** Your 8-digit Costa Rican number followed by `@c.us` (e.g. `50688888888@c.us`). No spaces or `+`.
-  - **Group Chat:** The internal WhatsApp group ID followed by `@g.us` (e.g. `120363024567890123@g.us`).
+| Archivo | Qué hace |
+|---|---|
+| `config.json` | URL del portal, especialidades y clases de puesto que Mariana pidió (`requested`), y palabras de su perfil (`relatedKeywords`). |
+| `src/scraper.js` | Lee todas las vacantes del portal. |
+| `src/matching.js` | `requested` (lo que pidió), `related` (contiene una palabra de su perfil) u `other`. |
+| `src/jobsFile.js` | Lee y escribe `data/mep.json`; mantiene `firstSeen` para marcar las nuevas. |
+| `src/main.js` | Una revisión completa. |
+| `scripts/check-loop.sh` | Lo usa Actions: repite la revisión cada minuto y hace commit si hay cambios. |
+| `docs/` | La página: `index.html`, `app.js`, `styles.css`. |
+| `.github/workflows/scrape.yml` | Programa las revisiones (y un keepalive semanal, porque GitHub apaga los cron de repos sin actividad a los 60 días). |
 
-> **Tip:** If you need to find a Group Chat ID, run the included `node get-groups.js` script to print out all the groups your WhatsApp account is currently in!
+### Por qué Playwright y no una API
 
----
+El portal es una app **Blazor Server**: no tiene API JSON. La página se conecta al servidor por un websocket y el servidor manda la tabla ya armada cuando se elige una región. Además está detrás de Cloudflare. Por eso se usa un navegador real: el scraper elige cada región y espera a que el servidor deje de mandar actualizaciones (`QUIET_MS`) antes de leer la tabla. Cada celda trae su columna en `data-label`, así que no depende del orden de las columnas.
 
-## 🚀 Running the Bot (Local / Testing)
+Por lo mismo, la página de Mariana **no puede** revisar el MEP desde su navegador (el MEP no lo permite desde otro sitio). Lo que hace es volver a leer los datos cada minuto mientras está abierta y avisar si aparece algo nuevo.
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   npx playwright install
-   ```
-2. **Set up your environment:**
-   Make sure you have a `.env` file with:
-   ```env
-   TARGET_URL=https://apps.mep.go.cr/formulario?shem=rimspwouoe
-   ```
-3. **Run the bot:**
-   ```bash
-   node index.js
-   ```
-4. **Authenticate WhatsApp:**
-   The first time you run the bot, it will print a massive QR code in your terminal. Open WhatsApp on your phone -> Settings -> Linked Devices -> Link a Device, and scan the terminal screen.
+## Datos
 
----
+`data/mep.json` lo escribe el bot. No editar a mano.
 
-## 🐳 Running in Background (Docker Production)
+```json
+{ "updatedAt": "ISO", "portalUrl": "…", "jobs": [
+  { "id": "1574779", "vacancy": "1574779", "region": "…", "position": "Clase de Puesto", "specialty": "Especialidad",
+    "school": "Institución", "lessons": "0", "startsOn": "01/02/2027", "endsOn": "31/01/2032",
+    "match": "requested | related | other", "firstSeen": "ISO" } ] }
+```
 
-Running the bot in Docker is the best way to keep it running 24/7 without terminal windows staying open. It is configured to wake up automatically whenever you turn on your laptop.
+`data/externos.json` son ofertas fuera del MEP:
 
-1. Ensure Docker Desktop is running.
-2. In your terminal, run:
-   ```bash
-   docker-compose up -d --build
-   ```
-3. The bot is now running silently in the background! 
+```json
+{ "jobs": [
+  { "id": "texto único y estable, p. ej. dominio + id de la oferta",
+    "title": "Asistente administrativa", "company": "Empresa", "location": "Alajuela",
+    "url": "https://… (la oferta)", "applyUrl": "https://… (opcional, para aplicar)",
+    "source": "elempleo.com", "addedAt": "2026-12-18T07:30:00-06:00" } ] }
+```
 
-### Docker Commands:
-- **View Bot Logs:** (Use this if you need to scan a new QR code or check if it found jobs)
-  ```bash
-  docker logs -f job-scraper-bot
-  ```
-- **Stop the Bot:**
-  ```bash
-  docker-compose down
-  ```
+Para agregar ofertas externas: leer el archivo, agregar las nuevas al inicio de `jobs` (sin repetir `id`), quitar las que tengan más de 30 días, y guardarlo en `main` con un commit. Por la API de GitHub:
 
-*Note: Your `config.json` and WhatsApp Session (`.wwebjs_auth`) are shared automatically with Docker. If you change a filter in `config.json` while Docker is running, just restart the container to apply it!*
-# job-scraper-mep
+```bash
+REPO=DiegoCarrillo32/job-scraper-mep
+gh api "repos/$REPO/contents/data/externos.json" > /tmp/ext.json        # trae content (base64) y sha
+SHA=$(jq -r .sha /tmp/ext.json); jq -r .content /tmp/ext.json | base64 -d > externos.json
+# … editar externos.json …
+gh api -X PUT "repos/$REPO/contents/data/externos.json" \
+  -f message="Agregar ofertas externas" -f branch=main -f sha="$SHA" \
+  -f content="$(base64 -w0 externos.json)"
+```
+
+Los enlaces deben empezar con `https://` (la página no muestra otros). El repo es público: no poner datos personales de Mariana.
+
+"Ya apliqué" se guarda solo en el navegador de Mariana (`localStorage`), no en el repo, así que no es público y no se comparte entre dispositivos.
+
+## Correr local
+
+```bash
+npm ci
+npx playwright install chromium
+npm run dry-run   # revisa el portal y muestra el resultado sin escribir
+npm start         # igual, y actualiza data/mep.json
+```
+
+Para ver la página local, servir la carpeta `docs/` (p. ej. `npx serve docs`); lee los datos de `main` en GitHub.
+
+## Cambiar qué busca
+
+Editar `config.json`: `requested` son los puestos que Mariana pidió (coincidencia exacta con la Especialidad o la Clase de Puesto); `relatedKeywords` son partes de palabras de su perfil (sin tildes ni mayúsculas, p. ej. `"secretari"` cubre secretaria y secretariado).

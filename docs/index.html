@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vacantes para Mariana</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Vacantes para Mariana</h1>
+    <p id="status" class="muted">Cargando…</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="mep" aria-selected="true">MEP <span class="count" id="count-mep"></span></button>
+    <button role="tab" data-view="externo">Otras ofertas <span class="count" id="count-externo"></span></button>
+    <button role="tab" data-view="aplicadas">Ya apliqué <span class="count" id="count-aplicadas"></span></button>
+  </nav>
+
+  <section class="filters">
+    <input id="search" type="search" placeholder="Buscar puesto, institución o lugar" />
+    <select id="region" aria-label="Región"><option value="">Todas las regiones</option></select>
+    <label class="checkbox" id="only-relevant-label">
+      <input type="checkbox" id="only-relevant" checked /> Solo las que encajan con su perfil
+    </label>
+    <button id="notify" class="secondary" hidden>Avisarme de vacantes nuevas</button>
+  </section>
+
+  <main id="list" aria-live="polite"></main>
+
+  <template id="card">
+    <article class="card">
+      <div class="badges"></div>
+      <h2 class="title"></h2>
+      <p class="subtitle"></p>
+      <dl class="details"></dl>
+      <div class="actions">
+        <a class="button apply" target="_blank" rel="noopener">Ver y aplicar</a>
+        <button class="secondary toggle-applied"></button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

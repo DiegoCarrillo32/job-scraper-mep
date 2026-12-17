@@ -1,18 +1,18 @@
 {
-  "name": "job-scraper-bot",
+  "name": "job-scraper-mep",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Vacantes del MEP (y ofertas externas) para Mariana, con página en GitHub Pages",
+  "main": "src/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "clear-cache": "node -e \"const fs = require('fs'); fs.writeFileSync('./cache.json', JSON.stringify({ lastCleared: Date.now(), jobs: [] }, null, 2)); console.log('Cache cleared! Restarting docker container...');\" && docker compose restart"
+    "start": "node src/main.js",
+    "dry-run": "DRY_RUN=1 node src/main.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "dotenv": "^17.4.2",
     "playwright": "^1.60.0"
-  }
+  },
+  "private": true
 }
