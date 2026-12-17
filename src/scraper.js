@@ -4,19 +4,23 @@
 // the server over a websocket, and each time a region is picked the server
 // sends back the new table. So we drive a real (headless) browser, pick each
 // region, wait until the server stops sending updates, and read the table.
-
-const { chromium } = require("playwright");
+//
+// This file only collects data. Deciding which vacancies suit Mariana happens
+// in the page (docs/js/matching.js), so the page and the live check agree.
 
 const REGION_SELECT = "#regionalSelect";
 const QUIET_MS = 1500; // no websocket traffic for this long = table finished rendering
 const TIMEOUT_MS = 20_000;
 
 /**
+ * @param {string} portalUrl
+ * @param {() => Promise<import("playwright-core").Browser>} launchBrowser
+ *   GitHub Actions passes Playwright's own Chromium; the Vercel function passes @sparticuz/chromium.
  * @returns {Promise<Array<{vacancy:string, region:string, position:string, specialty:string,
  *   school:string, lessons:string, startsOn:string, endsOn:string}>>}
  */
-async function scrapeMepJobs(portalUrl) {
-  const browser = await chromium.launch();
+async function scrapeMepJobs(portalUrl, launchBrowser) {
+  const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ locale: "es-CR" });
     const server = trackServerUpdates(page);

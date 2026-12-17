@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "docs",
+  "functions": {
+    "api/refresh.js": {
+      "memory": 2048,
+      "maxDuration": 90,
+      "includeFiles": "{config.json,node_modules/@sparticuz/chromium/bin/**}"
+    }
+  }
+}
