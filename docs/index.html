@@ -8,14 +8,28 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Icons: Lucide (https://lucide.dev), ISC license -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-school" viewBox="0 0 24 24"><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+    <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+  </svg>
+
   <header class="topbar">
     <div class="header-row">
       <h1>Vacantes para Mariana</h1>
-      <button id="help" class="secondary small">▶ Ver el tour</button>
+      <button id="help" class="secondary small"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Ver el tour</button>
     </div>
     <div class="header-row">
       <p id="status" class="muted">Cargando…</p>
-      <button id="refresh" class="button small">↻ Revisar ahora</button>
+      <button id="refresh" class="button small"><svg class="i" aria-hidden="true"><use href="#i-refresh-cw"/></svg><span>Revisar ahora</span></button>
     </div>
   </header>
 
@@ -56,7 +70,7 @@
       <p class="muted">Áreas que se usan para marcar las vacantes relacionadas con tu perfil:</p>
       <ul id="profile-areas" class="chips"></ul>
       <label class="button upload">
-        Subir CV actualizado (PDF)
+        <svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Subir CV actualizado (PDF)
         <input id="cv-file" type="file" accept="application/pdf" hidden />
       </label>
       <button id="forget-cv" class="secondary small" hidden>Volver al CV original</button>
@@ -67,15 +81,15 @@
     <section class="panel" id="alerts" hidden>
       <h2>Avisos</h2>
       <p class="muted">Recibí una notificación cuando aparezca una vacante nueva mientras tenés la página abierta.</p>
-      <button id="notify" class="secondary">Activar avisos</button>
+      <button id="notify" class="secondary"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Activar avisos</button>
     </section>
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Secciones">
-    <button role="tab" data-view="mep" aria-selected="true"><span class="icon" aria-hidden="true">🏫</span>MEP <span class="count" id="count-mep"></span></button>
-    <button role="tab" data-view="externo"><span class="icon" aria-hidden="true">💼</span>Otras <span class="count" id="count-externo"></span></button>
-    <button role="tab" data-view="aplicadas"><span class="icon" aria-hidden="true">✅</span>Apliqué <span class="count" id="count-aplicadas"></span></button>
-    <button role="tab" data-view="perfil"><span class="icon" aria-hidden="true">🔎</span>Mi búsqueda</button>
+    <button role="tab" data-view="mep" aria-selected="true"><svg class="i" aria-hidden="true"><use href="#i-school"/></svg>MEP <span class="count" id="count-mep"></span></button>
+    <button role="tab" data-view="externo"><svg class="i" aria-hidden="true"><use href="#i-briefcase"/></svg>Otras <span class="count" id="count-externo"></span></button>
+    <button role="tab" data-view="aplicadas"><svg class="i" aria-hidden="true"><use href="#i-circle-check"/></svg>Apliqué <span class="count" id="count-aplicadas"></span></button>
+    <button role="tab" data-view="perfil"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Mi búsqueda</button>
   </nav>
 
   <template id="card">

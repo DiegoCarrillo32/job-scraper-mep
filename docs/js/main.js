@@ -14,7 +14,7 @@ import { loadAll, checkMepNow } from "./data.js";
 import { activeAreas, savedProfile, readCv, forgetCv } from "./cv.js";
 import { mepToCards, externalToCards } from "./jobs.js";
 import { appliedJobs, appliedCount } from "./applied.js";
-import { filterJobs, renderList, fillRegions, renderProfile, renderSearches, formatAgo, byId } from "./render.js";
+import { filterJobs, renderList, fillRegions, renderProfile, renderSearches, formatAgo, byId, icon } from "./render.js";
 import { ownSearches, startingSearches, addSearch, removeSearch } from "./searches.js";
 import { startTour, startTourIfFirstVisit } from "./tour.js";
 
@@ -104,9 +104,11 @@ function renderProfileView(jobs) {
  */
 async function onRefreshClick() {
   const button = byId("refresh");
+  const label = button.querySelector("span");
   const url = state.data?.config.refreshUrl;
   button.disabled = true;
-  button.textContent = url ? "Revisando el MEP…" : "Actualizando…";
+  button.classList.add("spinning");
+  label.textContent = url ? "Revisando…" : "Actualizando…";
   let checkedLive = false;
   if (url) {
     try {
@@ -118,8 +120,14 @@ async function onRefreshClick() {
   }
   if (!checkedLive) await refreshFromRepo();
   render();
-  button.textContent = "Listo ✓";
-  setTimeout(() => ((button.disabled = false), (button.textContent = "Revisar el MEP ahora")), 3000);
+  button.classList.remove("spinning");
+  button.replaceChildren(icon("check"), label);
+  label.textContent = "Listo";
+  setTimeout(() => {
+    button.replaceChildren(icon("refresh-cw"), label);
+    label.textContent = "Revisar ahora";
+    button.disabled = false;
+  }, 3000);
 }
 
 function onSearchAdded(event) {
