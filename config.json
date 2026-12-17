@@ -1,13 +1,35 @@
 {
-  "especialidades": [
-    "Labores Varias De Oficina",
-    "Secretariado Ejecutivo",
-    "Operaciones En Empresas De Alojamiento",
-    "Administración / Generalista",
-    "Administración De Recursos Humanos",
-    "Administración",
-    "Recolección de Datos",
-    "Gestión del Almacenamiento"
-  ],
-  "clasesPuesto": []
+  "portalUrl": "https://apps.mep.go.cr/formulario?shem=rimspwouoe",
+  "requested": {
+    "especialidades": [
+      "Labores Varias De Oficina",
+      "Secretariado Ejecutivo",
+      "Operaciones En Empresas De Alojamiento",
+      "Administración / Generalista",
+      "Administración De Recursos Humanos",
+      "Administración",
+      "Recolección de Datos",
+      "Gestión del Almacenamiento"
+    ],
+    "clasesPuesto": []
+  },
+  "relatedKeywords": [
+    "administra",
+    "recursos humanos",
+    "oficina",
+    "oficinista",
+    "secretari",
+    "recepci",
+    "planilla",
+    "archivo",
+    "auxiliar administrativo",
+    "asistente administrativo",
+    "servicio al cliente",
+    "atencion al publico",
+    "contab",
+    "almacen",
+    "bodega",
+    "digitador",
+    "datos"
+  ]
 }
