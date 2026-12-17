@@ -1,5 +1,6 @@
 {
   "portalUrl": "https://apps.mep.go.cr/formulario?shem=rimspwouoe",
+  "refreshUrl": "",
   "requested": {
     "especialidades": [
       "Labores Varias De Oficina",
@@ -13,23 +14,151 @@
     ],
     "clasesPuesto": []
   },
-  "relatedKeywords": [
-    "administra",
-    "recursos humanos",
-    "oficina",
-    "oficinista",
-    "secretari",
-    "recepci",
-    "planilla",
-    "archivo",
-    "auxiliar administrativo",
-    "asistente administrativo",
-    "servicio al cliente",
-    "atencion al publico",
-    "contab",
-    "almacen",
-    "bodega",
-    "digitador",
-    "datos"
+  "profileAreas": [
+    {
+      "label": "Administración",
+      "cvWords": [
+        "administra"
+      ],
+      "jobWords": [
+        "administra"
+      ]
+    },
+    {
+      "label": "Recursos humanos",
+      "cvWords": [
+        "recursos humanos",
+        "rr.hh",
+        "talento humano"
+      ],
+      "jobWords": [
+        "recursos humanos",
+        "personal"
+      ]
+    },
+    {
+      "label": "Planillas y salarios",
+      "cvWords": [
+        "planilla",
+        "salario",
+        "sueldo"
+      ],
+      "jobWords": [
+        "planilla",
+        "salario",
+        "remuneracion"
+      ]
+    },
+    {
+      "label": "Oficina y secretariado",
+      "cvWords": [
+        "oficina",
+        "secretari",
+        "archivo",
+        "documentacion"
+      ],
+      "jobWords": [
+        "oficina",
+        "oficinista",
+        "secretari",
+        "archivo",
+        "archivista"
+      ]
+    },
+    {
+      "label": "Recepción y servicio al cliente",
+      "cvWords": [
+        "recepci",
+        "servicio al cliente",
+        "atencion al cliente",
+        "atencion al publico"
+      ],
+      "jobWords": [
+        "recepci",
+        "servicio al cliente",
+        "atencion al publico",
+        "plataforma de servicios"
+      ]
+    },
+    {
+      "label": "Caja, pagos y facturación",
+      "cvWords": [
+        "cajer",
+        "factura",
+        "pagos",
+        "datafono"
+      ],
+      "jobWords": [
+        "cajer",
+        "factura",
+        "tesoreri",
+        "cobro"
+      ]
+    },
+    {
+      "label": "Contabilidad y finanzas",
+      "cvWords": [
+        "contab",
+        "finanz",
+        "presupuest"
+      ],
+      "jobWords": [
+        "contab",
+        "finanz",
+        "presupuest",
+        "financier"
+      ]
+    },
+    {
+      "label": "Datos y Excel",
+      "cvWords": [
+        "power bi",
+        "excel",
+        "datos",
+        "estadistic"
+      ],
+      "jobWords": [
+        "datos",
+        "digitador",
+        "estadistic",
+        "informacion"
+      ]
+    },
+    {
+      "label": "Bodega e inventario",
+      "cvWords": [
+        "bodega",
+        "inventario",
+        "almacen"
+      ],
+      "jobWords": [
+        "almacen",
+        "bodega",
+        "inventario",
+        "proveeduri"
+      ]
+    },
+    {
+      "label": "Conducción",
+      "cvWords": [
+        "licencia",
+        "conducir"
+      ],
+      "jobWords": [
+        "conductor",
+        "chofer"
+      ]
+    }
+  ],
+  "defaultAreas": [
+    "Administración",
+    "Recursos humanos",
+    "Planillas y salarios",
+    "Oficina y secretariado",
+    "Recepción y servicio al cliente",
+    "Caja, pagos y facturación",
+    "Datos y Excel",
+    "Bodega e inventario",
+    "Conducción"
   ]
 }

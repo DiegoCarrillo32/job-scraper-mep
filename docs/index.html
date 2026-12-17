@@ -8,9 +8,30 @@
 </head>
 <body>
   <header>
-    <h1>Vacantes para Mariana</h1>
+    <div class="header-row">
+      <h1>Vacantes para Mariana</h1>
+      <button id="help" class="secondary small">▶ Ver el tour otra vez</button>
+    </div>
     <p id="status" class="muted">Cargando…</p>
+    <div class="header-actions">
+      <button id="refresh" class="button">Revisar el MEP ahora</button>
+      <button id="notify" class="secondary" hidden>Avisarme de vacantes nuevas</button>
+    </div>
   </header>
+
+  <details id="profile" class="profile">
+    <summary>Mi CV y perfil</summary>
+    <p id="profile-source" class="muted"></p>
+    <p class="muted">Áreas que se usan para marcar las vacantes que encajan:</p>
+    <ul id="profile-areas" class="chips"></ul>
+    <label class="button upload">
+      Subir CV actualizado (PDF)
+      <input id="cv-file" type="file" accept="application/pdf" hidden />
+    </label>
+    <button id="forget-cv" class="secondary small" hidden>Volver al CV original</button>
+    <p id="cv-status" class="muted" aria-live="polite"></p>
+    <p class="muted small-text">Tu CV se lee aquí en tu compu y no se sube a ningún lado.</p>
+  </details>
 
   <nav class="tabs" role="tablist">
     <button role="tab" data-view="mep" aria-selected="true">MEP <span class="count" id="count-mep"></span></button>
@@ -22,12 +43,11 @@
     <input id="search" type="search" placeholder="Buscar puesto, institución o lugar" />
     <select id="region" aria-label="Región"><option value="">Todas las regiones</option></select>
     <label class="checkbox" id="only-relevant-label">
-      <input type="checkbox" id="only-relevant" checked /> Solo las que encajan con su perfil
+      <input type="checkbox" id="only-relevant" checked /> Solo las que encajan con mi perfil
     </label>
-    <button id="notify" class="secondary" hidden>Avisarme de vacantes nuevas</button>
   </section>
 
-  <main id="list" aria-live="polite"></main>
+  <main id="list" aria-live="polite"><p class="empty">Cargando…</p></main>
 
   <template id="card">
     <article class="card">
@@ -42,6 +62,6 @@
     </article>
   </template>
 
-  <script src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

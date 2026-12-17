@@ -1,34 +1,44 @@
 # Vacantes para Mariana
 
-Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, y marca a cuáles ya aplicó.
+Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, marca a cuáles ya aplicó, actualiza la lista con un botón, sube su CV para que se marquen las vacantes que encajan con su perfil, y tiene un tour guiado que se puede volver a ver.
 
 - **Página:** https://diegocarrillo32.github.io/job-scraper-mep/
 - **Portal del MEP:** https://apps.mep.go.cr/formulario?shem=rimspwouoe
 
-No hay servidor: todo corre en GitHub Actions y GitHub Pages, gratis en un repo público. Pages se configura en Settings → Pages → Deploy from a branch → `main` / `/docs`.
+Todo corre en GitHub Actions y GitHub Pages, gratis en un repo público. Pages se configura en Settings → Pages → Deploy from a branch → `main` / `/docs`. Hay una función opcional en Vercel para revisar el MEP al momento (ver abajo).
 
 ## Cómo funciona
 
 ```
 GitHub Actions (cada 5 min, revisa 4 veces, una por minuto)
   └─ src/main.js ── scraper.js ── abre el portal del MEP con Playwright
-                 ├─ matching.js ── clasifica cada vacante según config.json
                  └─ jobsFile.js ── escribe data/mep.json (solo si cambió) → commit
 
 Rutina externa (ofertas fuera del MEP) ── escribe data/externos.json → commit
 
-GitHub Pages (rama main, carpeta /docs) ── lee data/mep.json y data/externos.json del repo cada minuto
+GitHub Pages (rama main, carpeta /docs)
+  ├─ lee config.json, data/mep.json y data/externos.json del repo cada minuto
+  ├─ decide qué vacantes encajan (docs/js/matching.js) con las áreas de su CV
+  └─ botón "Revisar el MEP ahora" ── api/refresh.js en Vercel (opcional)
 ```
+
+El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la página, porque depende de su CV, que vive en su navegador.
 
 | Archivo | Qué hace |
 |---|---|
-| `config.json` | URL del portal, especialidades y clases de puesto que Mariana pidió (`requested`), y palabras de su perfil (`relatedKeywords`). |
-| `src/scraper.js` | Lee todas las vacantes del portal. |
-| `src/matching.js` | `requested` (lo que pidió), `related` (contiene una palabra de su perfil) u `other`. |
+| `config.json` | URL del portal, `refreshUrl` (la función de Vercel, vacía si no está), lo que Mariana pidió (`requested`), áreas de perfil (`profileAreas`) y las que se usan sin CV (`defaultAreas`). |
+| `src/scraper.js` | Lee todas las vacantes del portal. Recibe la función que abre el navegador, así sirve en Actions y en Vercel. |
 | `src/jobsFile.js` | Lee y escribe `data/mep.json`; mantiene `firstSeen` para marcar las nuevas. |
-| `src/main.js` | Una revisión completa. |
+| `src/main.js` | Una revisión completa (Actions). |
 | `scripts/check-loop.sh` | Lo usa Actions: repite la revisión cada minuto y hace commit si hay cambios. |
-| `docs/` | La página: `index.html`, `app.js`, `styles.css`. |
+| `api/refresh.js` + `vercel.json` | Función de Vercel para el botón "Revisar el MEP ahora". |
+| `docs/index.html`, `docs/styles.css` | La página. |
+| `docs/js/main.js` | Une todo: datos, vistas y botones. |
+| `docs/js/data.js` | Lee los archivos del repo y llama a la función de Vercel. |
+| `docs/js/matching.js` | `requested` (lo que pidió), `related` (encaja con un área de su perfil) u `other`. |
+| `docs/js/cv.js` | Lee el CV (PDF) en el navegador con pdf.js y guarda solo las áreas encontradas. |
+| `docs/js/jobs.js`, `render.js`, `applied.js`, `tour.js` | Tarjetas, dibujo, "Ya apliqué" y el tour guiado. |
+| `docs/js/settings.js` | Repo, rama y tiempos. |
 | `.github/workflows/scrape.yml` | Programa las revisiones (y un keepalive semanal, porque GitHub apaga los cron de repos sin actividad a los 60 días). |
 
 ### Por qué Playwright y no una API
@@ -36,6 +46,21 @@ GitHub Pages (rama main, carpeta /docs) ── lee data/mep.json y data/externos
 El portal es una app **Blazor Server**: no tiene API JSON. La página se conecta al servidor por un websocket y el servidor manda la tabla ya armada cuando se elige una región. Además está detrás de Cloudflare. Por eso se usa un navegador real: el scraper elige cada región y espera a que el servidor deje de mandar actualizaciones (`QUIET_MS`) antes de leer la tabla. Cada celda trae su columna en `data-label`, así que no depende del orden de las columnas.
 
 Por lo mismo, la página de Mariana **no puede** revisar el MEP desde su navegador (el MEP no lo permite desde otro sitio). Lo que hace es volver a leer los datos cada minuto mientras está abierta y avisar si aparece algo nuevo.
+
+## Botón "Revisar el MEP ahora"
+
+- **Sin Vercel** (`refreshUrl` vacío en `config.json`): vuelve a leer los datos del repo al momento. Actions ya revisa el MEP cada pocos minutos.
+- **Con Vercel**: llama a `api/refresh.js`, que abre el portal con `@sparticuz/chromium` y devuelve las vacantes de ese momento (`{ checkedAt, jobs }`). No guarda nada ni usa tokens; guardar sigue siendo trabajo de Actions. La página muestra ese resultado 5 minutos. Contra abuso: solo GET, sin parámetros, y el CDN guarda la respuesta 60 s, así que el portal se revisa como mucho una vez por minuto aunque toquen el botón mil veces. Si la función falla, el botón vuelve a leer los datos del repo.
+
+Para activarlo: en Vercel, **Add New → Project**, importar este repo (la configuración está en `vercel.json`) y desplegar. Después poner la URL en `config.json`, p. ej. `"refreshUrl": "https://job-scraper-mep.vercel.app/api/refresh"`, y si el dominio es otro, actualizar `ALLOWED_ORIGIN` en `api/refresh.js` solo si cambia la página.
+
+## CV de Mariana
+
+El repo es público, así que el CV **nunca** se sube. En "Mi CV y perfil" Mariana elige su PDF; la página lo lee en su navegador con pdf.js, busca las palabras de cada área de `profileAreas` (`cvWords`) y guarda en `localStorage` solo el nombre del archivo, la fecha y los nombres de las áreas encontradas. Con esas áreas se marcan como "Relacionada con tu perfil" las vacantes cuyo puesto o especialidad contiene alguna de sus `jobWords`. Sin CV subido se usan `defaultAreas`. "Volver al CV original" borra lo guardado.
+
+## Tour
+
+Arranca solo la primera vez que se abre la página (`localStorage` `tour-visto`) y se vuelve a ver con el botón **"Ver el tour otra vez"**, arriba. Los pasos están en `docs/js/tour.js`; los que apuntan a algo que no se ve (p. ej. no hay tarjetas) se saltan.
 
 ## Datos
 
@@ -45,7 +70,7 @@ Por lo mismo, la página de Mariana **no puede** revisar el MEP desde su navegad
 { "updatedAt": "ISO", "portalUrl": "…", "jobs": [
   { "id": "1574779", "vacancy": "1574779", "region": "…", "position": "Clase de Puesto", "specialty": "Especialidad",
     "school": "Institución", "lessons": "0", "startsOn": "01/02/2027", "endsOn": "31/01/2032",
-    "match": "requested | related | other", "firstSeen": "ISO" } ] }
+    "firstSeen": "ISO" } ] }
 ```
 
 `data/externos.json` son ofertas fuera del MEP:
@@ -87,4 +112,4 @@ Para ver la página local, servir la carpeta `docs/` (p. ej. `npx serve docs`); 
 
 ## Cambiar qué busca
 
-Editar `config.json`: `requested` son los puestos que Mariana pidió (coincidencia exacta con la Especialidad o la Clase de Puesto); `relatedKeywords` son partes de palabras de su perfil (sin tildes ni mayúsculas, p. ej. `"secretari"` cubre secretaria y secretariado).
+Editar `config.json`: `requested` son los puestos que Mariana pidió (coincidencia exacta con la Especialidad o la Clase de Puesto). Cada área de `profileAreas` tiene `label` (lo que ve Mariana), `cvWords` (palabras que la detectan en el CV) y `jobWords` (partes de palabras en el puesto o la especialidad, sin tildes ni mayúsculas, p. ej. `"secretari"` cubre secretaria y secretariado).
