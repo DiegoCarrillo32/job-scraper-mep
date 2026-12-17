@@ -157,21 +157,26 @@ async function onCvChosen(event) {
   }
 }
 
-function setupNotifications() {
-  if (!("Notification" in window) || Notification.permission !== "default") return;
-  byId("alerts").hidden = false;
-  byId("notify").addEventListener("click", async () => {
-    await Notification.requestPermission();
-    byId("alerts").hidden = true;
-  });
+function announceNewJobs(jobs) {
+  if (jobs.length) document.title = `(${jobs.length}) Vacantes para Mariana`;
 }
 
-function announceNewJobs(jobs) {
-  if (!jobs.length) return;
-  document.title = `(${jobs.length}) Vacantes para Mariana`;
-  if ("Notification" in window && Notification.permission === "granted") {
-    for (const j of jobs) new Notification("Nueva vacante", { body: `${j.title} – ${j.subtitle || j.place || ""}` });
+/** Fills the parts of the page that come from config.json. */
+function fillFromConfig(config) {
+  byId("how-mep-link").href = config.portalUrl;
+  byId("ntfy-topic").textContent = config.ntfyTopic;
+  byId("alerts").hidden = !config.ntfyTopic;
+}
+
+async function onCopyTopic() {
+  const label = byId("copy-topic").querySelector("span");
+  try {
+    await navigator.clipboard.writeText(byId("ntfy-topic").textContent);
+    label.textContent = "Copiado";
+  } catch {
+    label.textContent = "Copialo a mano";
   }
+  setTimeout(() => (label.textContent = "Copiar"), 2500);
 }
 
 // ---------- start ----------
@@ -191,8 +196,9 @@ byId("cv-file").addEventListener("change", onCvChosen);
 byId("search-form").addEventListener("submit", onSearchAdded);
 byId("forget-cv").addEventListener("click", () => (forgetCv(), (byId("cv-status").textContent = ""), render()));
 byId("help").addEventListener("click", () => (showView("mep"), startTour()));
-setupNotifications();
+byId("copy-topic").addEventListener("click", onCopyTopic);
 
 await refreshFromRepo();
+if (state.data) fillFromConfig(state.data.config);
 startTourIfFirstVisit();
 setInterval(refreshFromRepo, POLL_MS);

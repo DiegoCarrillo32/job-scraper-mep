@@ -31,6 +31,7 @@ El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la 
 | `src/jobsFile.js` | Lee y escribe `data/mep.json`; mantiene `firstSeen` para marcar las nuevas. |
 | `src/main.js` | Una revisión completa (Actions). |
 | `scripts/check-loop.sh` | Lo usa Actions: repite la revisión cada minuto y hace commit si hay cambios. |
+| `scripts/notify.mjs` | Avisos al teléfono (ntfy) de trabajos nuevos que encajan. |
 | `api/refresh.js` + `vercel.json` | Función de Vercel para el botón "Revisar el MEP ahora". |
 | `docs/index.html`, `docs/styles.css` | La página. |
 | `docs/js/main.js` | Une todo: datos, vistas y botones. |
@@ -54,6 +55,19 @@ Por lo mismo, la página de Mariana **no puede** revisar el MEP desde su navegad
 - **Con Vercel**: llama a `api/refresh.js`, que abre el portal con `@sparticuz/chromium` y devuelve las vacantes de ese momento (`{ checkedAt, jobs }`). No guarda nada ni usa tokens; guardar sigue siendo trabajo de Actions. La página muestra ese resultado 5 minutos. Contra abuso: solo GET, sin parámetros, y el CDN guarda la respuesta 60 s, así que el portal se revisa como mucho una vez por minuto aunque toquen el botón mil veces. Si la función falla, el botón vuelve a leer los datos del repo.
 
 Para activarlo: en Vercel, **Add New → Project**, importar este repo (la configuración está en `vercel.json`) y desplegar. Después poner la URL en `config.json`, p. ej. `"refreshUrl": "https://job-scraper-mep.vercel.app/api/refresh"`, y si el dominio es otro, actualizar `ALLOWED_ORIGIN` en `api/refresh.js` solo si cambia la página.
+
+## Avisos en el teléfono
+
+Avisos con [ntfy](https://ntfy.sh): gratis, sin cuenta, y llegan aunque la página esté cerrada. Mariana instala la app ntfy y se suscribe al tema `ntfyTopic` de `config.json` (la página le muestra los pasos en **Mi búsqueda**). `scripts/notify.mjs` manda los avisos:
+
+- **MEP:** `check-loop.sh` lo corre antes de cada commit de `data/mep.json` y avisa las vacantes nuevas que coinciden con la lista inicial (`requested`) o con las áreas del CV en `defaultAreas`. Lo que Mariana agrega en su teléfono no llega al servidor, así que no cuenta para los avisos; para que cuente, agregarlo a `requested`.
+- **Otras ofertas:** `.github/workflows/notify-externos.yml` corre cuando un push cambia `data/externos.json` y avisa todas las nuevas (ya vienen elegidas para su CV).
+
+Más de 3 nuevas a la vez van en un solo aviso. Tocar el aviso abre la página (`pageUrl`). El tema es público para quien sepa el nombre: no mandar datos personales por ahí. Si se vacía `ntfyTopic`, no se avisa nada.
+
+## Cómo funciona (para Mariana)
+
+La página tiene arriba un panel "¿Cómo funciona esta página?" que explica en palabras simples de dónde salen los trabajos, cada cuánto se revisan, qué hace "Ya apliqué" y qué pasa con sus datos. Si cambia algo de eso (por ejemplo la hora de la búsqueda diaria), actualizar ese texto en `docs/index.html`.
 
 ## Lo que busco en el MEP
 

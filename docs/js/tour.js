@@ -17,6 +17,11 @@ const STEPS = [
     text: "MEP son las vacantes del portal del MEP. Otras son trabajos fuera del MEP que se buscan cada mañana. Apliqué guarda las que marcaste. Mi búsqueda es lo que buscás y tu CV.",
   },
   {
+    target: "#how",
+    title: "Cómo funciona",
+    text: "Aquí está explicado de dónde salen los trabajos, cada cuánto se revisan y qué pasa con tus datos. Tocalo para abrirlo.",
+  },
+  {
     target: "#status",
     title: "Se actualiza sola",
     text: "El portal del MEP se revisa cada pocos minutos, y mientras tengas la página abierta se refresca sola cada minuto. Aquí ves cuándo cambió por última vez.",
@@ -39,7 +44,7 @@ const STEPS = [
   {
     target: '.tabs [data-view="perfil"]',
     title: "Mi búsqueda",
-    text: "Aquí ves los puestos que se buscan en el MEP y podés agregar otros o quitar los que agregaste. También podés subir tu CV actualizado en PDF; se lee aquí mismo y no se sube a ningún lado.",
+    text: "Aquí ves los puestos que se buscan en el MEP y podés agregar otros o quitar los que agregaste. También podés subir tu CV actualizado y activar los avisos en el teléfono.",
   },
   {
     target: "#help",
