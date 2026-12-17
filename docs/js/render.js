@@ -59,7 +59,7 @@ function renderCard(job, view, onChange) {
 function emptyMessage(view) {
   if (view === "aplicadas") return "Todavía no marcaste ninguna vacante como aplicada.";
   if (view === "externo") return "No hay otras ofertas por ahora.";
-  return "No hay vacantes que encajen en este momento. Desmarcá “Solo las que encajan” para ver todas.";
+  return "No hay vacantes que encajen en este momento. Desmarcá “Solo las que encajan conmigo” para ver todas, o agregá puestos en Mi búsqueda.";
 }
 
 export function fillRegions(regions) {
@@ -95,4 +95,22 @@ export function byId(id) {
 
 function addBadge(container, text, kind = "") {
   container.append(Object.assign(document.createElement("span"), { className: `badge ${kind}`, textContent: text }));
+}
+
+/** "Lo que busco en el MEP": her own searches (removable), the starting list, and suggestions. */
+export function renderSearches(own, starting, suggestions, onRemove) {
+  const chip = (text) => Object.assign(document.createElement("li"), { textContent: text });
+  byId("own-searches").replaceChildren(
+    ...own.map((text) => {
+      const li = chip(text);
+      const remove = Object.assign(document.createElement("button"), { className: "remove", textContent: "✕", type: "button" });
+      remove.setAttribute("aria-label", `Quitar ${text}`);
+      remove.addEventListener("click", () => onRemove(text));
+      li.append(remove);
+      return li;
+    }),
+  );
+  if (!own.length) byId("own-searches").append(Object.assign(chip("Todavía no agregaste ninguno."), { className: "empty-chip" }));
+  byId("starting-searches").replaceChildren(...starting.map(chip));
+  byId("job-suggestions").replaceChildren(...suggestions.map((s) => new Option(s)));
 }

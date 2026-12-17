@@ -1,6 +1,6 @@
 # Vacantes para Mariana
 
-Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, marca a cuáles ya aplicó, actualiza la lista con un botón, sube su CV para que se marquen las vacantes que encajan con su perfil, y tiene un tour guiado que se puede volver a ver.
+Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, marca a cuáles ya aplicó, actualiza la lista con un botón, agrega los puestos que quiere que se busquen, sube su CV para que se marquen las vacantes que encajan con su perfil, y tiene un tour guiado que se puede volver a ver. Está pensada para el teléfono: las secciones están en una barra abajo (MEP, Otras, Apliqué, Mi búsqueda).
 
 - **Página:** https://diegocarrillo32.github.io/job-scraper-mep/
 - **Portal del MEP:** https://apps.mep.go.cr/formulario?shem=rimspwouoe
@@ -35,7 +35,8 @@ El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la 
 | `docs/index.html`, `docs/styles.css` | La página. |
 | `docs/js/main.js` | Une todo: datos, vistas y botones. |
 | `docs/js/data.js` | Lee los archivos del repo y llama a la función de Vercel. |
-| `docs/js/matching.js` | `requested` (lo que pidió), `related` (encaja con un área de su perfil) u `other`. |
+| `docs/js/matching.js` | `requested` (un puesto de su búsqueda), `related` (encaja con un área de su perfil) u `other`. |
+| `docs/js/searches.js` | "Lo que busco en el MEP": la lista inicial (`config.json` `requested`) y los puestos que ella agrega. |
 | `docs/js/cv.js` | Lee el CV (PDF) en el navegador con pdf.js y guarda solo las áreas encontradas. |
 | `docs/js/jobs.js`, `render.js`, `applied.js`, `tour.js` | Tarjetas, dibujo, "Ya apliqué" y el tour guiado. |
 | `docs/js/settings.js` | Repo, rama y tiempos. |
@@ -54,13 +55,19 @@ Por lo mismo, la página de Mariana **no puede** revisar el MEP desde su navegad
 
 Para activarlo: en Vercel, **Add New → Project**, importar este repo (la configuración está en `vercel.json`) y desplegar. Después poner la URL en `config.json`, p. ej. `"refreshUrl": "https://job-scraper-mep.vercel.app/api/refresh"`, y si el dominio es otro, actualizar `ALLOWED_ORIGIN` en `api/refresh.js` solo si cambia la página.
 
+## Lo que busco en el MEP
+
+En **Mi búsqueda**, Mariana ve la lista inicial (`requested` en `config.json`, lo que pidió al principio) y puede agregar puestos propios o quitar los que agregó. Lo suyo se guarda en su navegador (`localStorage` `busquedas-propias`), así que no hace falta ninguna llave de GitHub ni tocar el repo, y vale para ese teléfono o compu. Funciona porque el scraper guarda **todas** las vacantes de todas las regiones; la página decide cuáles son "Lo que buscás". Lo de la lista inicial tiene que ser igual a la Especialidad o la Clase de Puesto; lo que ella agrega basta con que aparezca dentro del puesto o la especialidad (sin importar tildes ni mayúsculas). Al escribir, la página sugiere los puestos que hay hoy en el MEP.
+
+Para cambiar la lista inicial para todos los dispositivos, editar `requested` en `config.json`.
+
 ## CV de Mariana
 
-El repo es público, así que el CV **nunca** se sube. En "Mi CV y perfil" Mariana elige su PDF; la página lo lee en su navegador con pdf.js, busca las palabras de cada área de `profileAreas` (`cvWords`) y guarda en `localStorage` solo el nombre del archivo, la fecha y los nombres de las áreas encontradas. Con esas áreas se marcan como "Relacionada con tu perfil" las vacantes cuyo puesto o especialidad contiene alguna de sus `jobWords`. Sin CV subido se usan `defaultAreas`. "Volver al CV original" borra lo guardado.
+El repo es público, así que el CV **nunca** se sube. En **Mi búsqueda → Mi CV** Mariana elige su PDF; la página lo lee en su navegador con pdf.js, busca las palabras de cada área de `profileAreas` (`cvWords`) y guarda en `localStorage` solo el nombre del archivo, la fecha y los nombres de las áreas encontradas. Con esas áreas se marcan como "Relacionada con tu perfil" las vacantes cuyo puesto o especialidad contiene alguna de sus `jobWords`. Sin CV subido se usan `defaultAreas`. "Volver al CV original" borra lo guardado.
 
 ## Tour
 
-Arranca solo la primera vez que se abre la página (`localStorage` `tour-visto`) y se vuelve a ver con el botón **"Ver el tour otra vez"**, arriba. Los pasos están en `docs/js/tour.js`; los que apuntan a algo que no se ve (p. ej. no hay tarjetas) se saltan.
+Arranca solo la primera vez que se abre la página (`localStorage` `tour-visto`) y se vuelve a ver con el botón **"▶ Ver el tour"**, arriba. Los pasos están en `docs/js/tour.js`; los que apuntan a algo que no se ve (p. ej. no hay tarjetas) se saltan.
 
 ## Datos
 

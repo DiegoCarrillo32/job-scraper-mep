@@ -1,5 +1,5 @@
 // Guided tour: highlights one part of the page at a time with a short explanation.
-// Starts by itself the first time the page is opened; "Ver el tour otra vez" restarts it.
+// Starts by itself the first time the page is opened; "Ver el tour" restarts it.
 
 import { load, save } from "./storage.js";
 
@@ -9,17 +9,17 @@ const STEPS = [
   {
     target: null,
     title: "¡Hola, Mariana!",
-    text: "Esta página junta en un solo lugar las vacantes del MEP y otras ofertas que encajan con tu perfil. Te muestro cómo se usa en un minuto.",
+    text: "Esta página junta en un solo lugar las vacantes del MEP y otras ofertas que encajan con vos. Te muestro cómo se usa en un minuto.",
   },
   {
     target: ".tabs",
-    title: "Tres pestañas",
-    text: "MEP son las vacantes del portal del MEP. Otras ofertas son trabajos fuera del MEP que se buscan cada mañana. Ya apliqué guarda las que marcaste.",
+    title: "Las secciones, abajo",
+    text: "MEP son las vacantes del portal del MEP. Otras son trabajos fuera del MEP que se buscan cada mañana. Apliqué guarda las que marcaste. Mi búsqueda es lo que buscás y tu CV.",
   },
   {
     target: "#status",
     title: "Se actualiza sola",
-    text: "El portal del MEP se revisa cada pocos minutos, y mientras tengas esta página abierta se refresca sola cada minuto. Aquí ves cuándo cambió por última vez.",
+    text: "El portal del MEP se revisa cada pocos minutos, y mientras tengas la página abierta se refresca sola cada minuto. Aquí ves cuándo cambió por última vez.",
   },
   {
     target: "#refresh",
@@ -29,27 +29,22 @@ const STEPS = [
   {
     target: ".filters",
     title: "Buscar y filtrar",
-    text: "Buscá por puesto, institución o lugar, y filtrá por región. Con la casilla marcada solo ves las vacantes que encajan con tu perfil; desmarcala para ver todas.",
+    text: "Buscá por puesto, institución o lugar, y filtrá por región. Con la casilla marcada solo ves las vacantes que encajan con vos; desmarcala para ver todas.",
   },
   {
     target: ".card",
     title: "Cada vacante",
-    text: "“Nueva” significa que apareció en las últimas 24 horas. “Lo que buscás” es una especialidad que pediste y “Relacionada con tu perfil” viene de tu CV. “Ver y aplicar” abre la oferta y “Ya apliqué” la guarda en tu lista.",
+    text: "“Nueva” significa que apareció en las últimas 24 horas. “Lo que buscás” es un puesto de tu lista y “Relacionada con tu perfil” viene de tu CV. “Ver y aplicar” abre la oferta y “Ya apliqué” la guarda.",
   },
   {
-    target: "#profile",
-    title: "Tu CV",
-    text: "Si actualizás tu CV, subilo aquí en PDF. Se lee en tu compu y no se sube a ningún lado; solo se usa para saber qué vacantes encajan con vos.",
-  },
-  {
-    target: "#notify",
-    title: "Avisos",
-    text: "Activá los avisos y la compu te notifica cuando aparece una vacante nueva mientras tenés la página abierta.",
+    target: '.tabs [data-view="perfil"]',
+    title: "Mi búsqueda",
+    text: "Aquí ves los puestos que se buscan en el MEP y podés agregar otros o quitar los que agregaste. También podés subir tu CV actualizado en PDF; se lee aquí mismo y no se sube a ningún lado.",
   },
   {
     target: "#help",
     title: "¡Listo!",
-    text: "Cuando quieras volver a ver esta guía, tocá “Ver el tour otra vez”, arriba. ¡Mucha suerte!",
+    text: "Cuando quieras volver a ver esta guía, tocá “Ver el tour”, arriba. ¡Mucha suerte!",
   },
 ];
 
