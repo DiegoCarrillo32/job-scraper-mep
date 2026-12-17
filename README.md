@@ -5,7 +5,7 @@ Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y ot
 - **Página:** https://diegocarrillo32.github.io/job-scraper-mep/
 - **Portal del MEP:** https://apps.mep.go.cr/formulario?shem=rimspwouoe
 
-No hay servidor: todo corre en GitHub Actions y GitHub Pages, gratis en un repo público.
+No hay servidor: todo corre en GitHub Actions y GitHub Pages, gratis en un repo público. Pages se configura en Settings → Pages → Deploy from a branch → `main` / `/docs`.
 
 ## Cómo funciona
 
@@ -17,7 +17,7 @@ GitHub Actions (cada 5 min, revisa 4 veces, una por minuto)
 
 Rutina externa (ofertas fuera del MEP) ── escribe data/externos.json → commit
 
-GitHub Pages (docs/) ── lee data/mep.json y data/externos.json del repo cada minuto
+GitHub Pages (rama main, carpeta /docs) ── lee data/mep.json y data/externos.json del repo cada minuto
 ```
 
 | Archivo | Qué hace |
@@ -30,7 +30,6 @@ GitHub Pages (docs/) ── lee data/mep.json y data/externos.json del repo cada
 | `scripts/check-loop.sh` | Lo usa Actions: repite la revisión cada minuto y hace commit si hay cambios. |
 | `docs/` | La página: `index.html`, `app.js`, `styles.css`. |
 | `.github/workflows/scrape.yml` | Programa las revisiones (y un keepalive semanal, porque GitHub apaga los cron de repos sin actividad a los 60 días). |
-| `.github/workflows/pages.yml` | Publica `docs/` cuando cambia. |
 
 ### Por qué Playwright y no una API
 
