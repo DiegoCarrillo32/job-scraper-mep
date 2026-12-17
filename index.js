@@ -4,6 +4,13 @@ const fs = require("fs");
 const path = require("path");
 
 const TARGET_URL = process.env.TARGET_URL;
+// RUN_ONCE=1: scrape a single time and exit (used by GitHub Actions).
+const RUN_ONCE = process.env.RUN_ONCE === "1";
+// DRY_RUN=1: scrape and log matches, but don't send to Telegram or update the cache.
+const DRY_RUN = process.env.DRY_RUN === "1";
+// Telegram credentials come from the environment (never commit them to config.json).
+const ENV_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const ENV_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
 if (!TARGET_URL || TARGET_URL === "https://example.com/jobs") {
   console.error(
@@ -338,8 +345,8 @@ async function runBots() {
               foundJobs.push({
                 vacanteId,
                 rowText: rowText.trim(),
-                telegramBotToken: config.telegramBotToken,
-                telegramChatId: config.telegramChatId,
+                telegramBotToken: ENV_BOT_TOKEN || config.telegramBotToken,
+                telegramChatId: ENV_CHAT_ID || config.telegramChatId,
                 regionalText,
                 specialtyText,
                 clasePuestoText,
@@ -400,6 +407,10 @@ async function runBots() {
             const jobId = `vacante-${cleanVacante}-${cleanRegion}-${cleanClase}-${cleanSpecialty}-${cleanInstitucion}-${cleanLecciones}-${telegramChatId}`;
 
             if (!notifiedJobs.has(jobId)) {
+              if (DRY_RUN) {
+                console.log(`      [DRY_RUN] Would notify: ${jobId}`);
+                continue;
+              }
               notifiedJobs.add(jobId);
               saveCache();
 
@@ -479,6 +490,8 @@ async function runBots() {
     isRunning = false;
     console.log(`[${new Date().toISOString()}] Scrape cycle complete.`);
 
+    if (RUN_ONCE) return;
+
     // Check if the bot has been running for more than an hour
     const uptimeMs = Date.now() - startTime;
     const oneHourMs = 60 * 60 * 1000;
@@ -491,7 +504,11 @@ async function runBots() {
   }
 }
 
-// Start bot loop
+// Start bot
 console.log("Starting Telegram Job Scraper Bot...");
-runBots();
-setInterval(runBots, 1 * 60 * 1000);
+if (RUN_ONCE) {
+  runBots().then(() => process.exit(0));
+} else {
+  runBots();
+  setInterval(runBots, 1 * 60 * 1000);
+}

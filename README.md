@@ -12,6 +12,19 @@ This is an automated web scraper and WhatsApp notification bot designed to monit
 
 ---
 
+## ☁️ Running on GitHub Actions (no server needed)
+
+`.github/workflows/scrape.yml` runs the scraper every 5 minutes (GitHub's minimum; runs can start a few minutes late). Each run scrapes once (`RUN_ONCE=1`) and keeps `cache.json` between runs with the Actions cache, so jobs aren't sent twice.
+
+1. In the repo: **Settings → Secrets and variables → Actions → New repository secret**, add:
+   - `TELEGRAM_BOT_TOKEN`: your bot token from BotFather
+   - `TELEGRAM_CHAT_ID`: the Telegram group/chat id
+2. To test without sending anything: **Actions → Scrape MEP jobs → Run workflow**, tick "dry run".
+
+Telegram credentials are read from these environment variables (also for Docker, via a `.env` file). Don't put them in `config.json`.
+
+---
+
 ## 🛠 Prerequisites
 You can run this bot locally on your machine or inside a Docker container.
 - [Node.js](https://nodejs.org/en) (v18+ recommended)
