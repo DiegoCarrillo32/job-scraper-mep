@@ -126,5 +126,5 @@ function close() {
 }
 
 function isVisible(el) {
-  return el && !el.hidden && el.offsetParent !== null;
+  return Boolean(el && !el.hidden && el.getClientRects().length);
 }
