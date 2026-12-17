@@ -2,9 +2,9 @@
 
 import { classify } from "./matching.js";
 
-export function mepToCards(mepJobs, portalUrl, config, areas) {
+export function mepToCards(mepJobs, portalUrl, config, areas, ownSearches) {
   return mepJobs.map((j) => {
-    const match = classify(j, config, areas);
+    const match = classify(j, config, areas, ownSearches);
     return {
       key: `mep-${j.id ?? j.vacancy}`,
       source: "mep",

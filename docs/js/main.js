@@ -3,6 +3,7 @@
 //   data.js      loads config.json, data/mep.json, data/externos.json; live MEP check
 //   matching.js  decides which MEP vacancies fit her
 //   cv.js        reads her CV (in the browser) to know her profile areas
+//   searches.js  the jobs she wants found (starting list + the ones she adds)
 //   jobs.js      MEP + external jobs -> one card shape
 //   applied.js   "Ya apliqué" list (localStorage)
 //   render.js    draws everything
@@ -13,11 +14,12 @@ import { loadAll, checkMepNow } from "./data.js";
 import { activeAreas, savedProfile, readCv, forgetCv } from "./cv.js";
 import { mepToCards, externalToCards } from "./jobs.js";
 import { appliedJobs, appliedCount } from "./applied.js";
-import { filterJobs, renderList, fillRegions, renderProfile, formatAgo, byId } from "./render.js";
+import { filterJobs, renderList, fillRegions, renderProfile, renderSearches, formatAgo, byId } from "./render.js";
+import { ownSearches, startingSearches, addSearch, removeSearch } from "./searches.js";
 import { startTour, startTourIfFirstVisit } from "./tour.js";
 
 const state = {
-  view: "mep",
+  view: "mep", // mep | externo | aplicadas | perfil
   data: null, // { config, mep, external } from the repo
   live: null, // { checkedAt, jobs } from "Revisar ahora"
 };
@@ -50,7 +52,7 @@ function currentMep() {
 function allJobs() {
   const { config, mep, external } = state.data;
   return [
-    ...mepToCards(currentMep().jobs, mep.portalUrl || config.portalUrl, config, activeAreas(config)),
+    ...mepToCards(currentMep().jobs, mep.portalUrl || config.portalUrl, config, activeAreas(config), ownSearches()),
     ...externalToCards(external.jobs),
   ];
 }
@@ -66,10 +68,15 @@ function render() {
   byId("count-externo").textContent = jobs.filter((j) => j.source === "externo").length;
   byId("count-aplicadas").textContent = appliedCount();
   byId("status").textContent = mep.checkedAt
-    ? `Revisado en el MEP ${formatAgo(mep.checkedAt)}.`
+    ? `MEP revisado ${formatAgo(mep.checkedAt)}`
     : mep.changedAt
-      ? `Último cambio en el MEP: ${formatAgo(mep.changedAt)}. Se revisa solo cada pocos minutos.`
-      : "Todavía no hay datos del MEP.";
+      ? `Último cambio en el MEP ${formatAgo(mep.changedAt)}`
+      : "Todavía no hay datos del MEP";
+
+  const isProfile = state.view === "perfil";
+  byId("view-list").hidden = isProfile;
+  byId("view-perfil").hidden = !isProfile;
+  if (isProfile) return renderProfileView(jobs);
 
   const isMep = state.view === "mep";
   byId("only-relevant-label").hidden = !isMep;
@@ -78,7 +85,14 @@ function render() {
 
   const shown = state.view === "aplicadas" ? appliedJobs(jobs) : jobs.filter((j) => j.source === state.view);
   renderList(filterJobs(shown, state.view), state.view, render);
-  renderProfile(savedProfile(), activeAreas(state.data.config));
+}
+
+function renderProfileView(jobs) {
+  const { config } = state.data;
+  const mepTitles = jobs.filter((j) => j.source === "mep").flatMap((j) => [j.title, j.details[0][1]]);
+  const suggestions = [...new Set(mepTitles.filter((t) => t && !t.startsWith("Sin Especialidad")))].sort();
+  renderSearches(ownSearches(), startingSearches(config), suggestions, (text) => (removeSearch(text), render()));
+  renderProfile(savedProfile(), activeAreas(config));
 }
 
 // ---------- buttons ----------
@@ -108,6 +122,15 @@ async function onRefreshClick() {
   setTimeout(() => ((button.disabled = false), (button.textContent = "Revisar el MEP ahora")), 3000);
 }
 
+function onSearchAdded(event) {
+  event.preventDefault();
+  const input = byId("new-search");
+  const error = addSearch(input.value, state.data.config);
+  byId("search-msg").textContent = error || `Listo, ahora también se busca “${input.value.trim()}”.`;
+  if (!error) input.value = "";
+  render();
+}
+
 async function onCvChosen(event) {
   const file = event.target.files[0];
   event.target.value = "";
@@ -127,12 +150,11 @@ async function onCvChosen(event) {
 }
 
 function setupNotifications() {
-  const button = byId("notify");
   if (!("Notification" in window) || Notification.permission !== "default") return;
-  button.hidden = false;
-  button.addEventListener("click", async () => {
+  byId("alerts").hidden = false;
+  byId("notify").addEventListener("click", async () => {
     await Notification.requestPermission();
-    button.hidden = true;
+    byId("alerts").hidden = true;
   });
 }
 
@@ -146,19 +168,21 @@ function announceNewJobs(jobs) {
 
 // ---------- start ----------
 
-document.querySelectorAll(".tabs button").forEach((tab) =>
-  tab.addEventListener("click", () => {
-    state.view = tab.dataset.view;
-    document.querySelectorAll(".tabs button").forEach((t) => t.setAttribute("aria-selected", t === tab));
-    document.title = "Vacantes para Mariana";
-    render();
-  }),
-);
+function showView(view) {
+  state.view = view;
+  document.querySelectorAll(".tabs button").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === view));
+  document.title = "Vacantes para Mariana";
+  render();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll(".tabs button").forEach((tab) => tab.addEventListener("click", () => showView(tab.dataset.view)));
 ["search", "region", "only-relevant"].forEach((id) => byId(id).addEventListener("input", render));
 byId("refresh").addEventListener("click", onRefreshClick);
 byId("cv-file").addEventListener("change", onCvChosen);
+byId("search-form").addEventListener("submit", onSearchAdded);
 byId("forget-cv").addEventListener("click", () => (forgetCv(), (byId("cv-status").textContent = ""), render()));
-byId("help").addEventListener("click", startTour);
+byId("help").addEventListener("click", () => (showView("mep"), startTour()));
 setupNotifications();
 
 await refreshFromRepo();
