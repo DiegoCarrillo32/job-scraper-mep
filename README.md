@@ -1,6 +1,6 @@
 # Vacantes para Mariana
 
-Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, marca a cuáles ya aplicó, actualiza la lista con un botón, agrega los puestos que quiere que se busquen, sube su CV para que se marquen las vacantes que encajan con su perfil, y tiene un tour guiado que se puede volver a ver. Está pensada para el teléfono: las secciones están en una barra abajo (MEP, Otras, Apliqué, Mi búsqueda).
+Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, marca a cuáles ya aplicó, actualiza la lista con un botón, agrega los puestos que quiere que se busquen, sube su CV para que se marquen las vacantes que encajan con su perfil, y tiene un tour guiado que se puede volver a ver. Está pensada para el teléfono: las secciones están en una barra abajo (MEP, Otras, Apliqué, Mi búsqueda). Los íconos son de [Lucide](https://lucide.dev), dentro de `docs/index.html`.
 
 - **Página:** https://diegocarrillo32.github.io/job-scraper-mep/
 - **Portal del MEP:** https://apps.mep.go.cr/formulario?shem=rimspwouoe
@@ -67,7 +67,7 @@ El repo es público, así que el CV **nunca** se sube. En **Mi búsqueda → Mi 
 
 ## Tour
 
-Arranca solo la primera vez que se abre la página (`localStorage` `tour-visto`) y se vuelve a ver con el botón **"▶ Ver el tour"**, arriba. Los pasos están en `docs/js/tour.js`; los que apuntan a algo que no se ve (p. ej. no hay tarjetas) se saltan.
+Arranca solo la primera vez que se abre la página (`localStorage` `tour-visto`) y se vuelve a ver con el botón **"Ver el tour"**, arriba. Los pasos están en `docs/js/tour.js`; los que apuntan a algo que no se ve (p. ej. no hay tarjetas) se saltan.
 
 ## Datos
 
