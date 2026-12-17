@@ -1,6 +1,8 @@
 {
   "portalUrl": "https://apps.mep.go.cr/formulario?shem=rimspwouoe",
   "refreshUrl": "",
+  "pageUrl": "https://diegocarrillo32.github.io/job-scraper-mep/",
+  "ntfyTopic": "vacantes-mariana-e5cbfa275b28",
   "requested": {
     "especialidades": [
       "Labores Varias De Oficina",

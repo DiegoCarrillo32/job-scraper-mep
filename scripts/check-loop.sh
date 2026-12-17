@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Used by the GitHub Actions workflow. Checks the MEP portal ROUNDS times, about
-# one minute apart, and commits data/mep.json whenever it changes. GitHub only
+# one minute apart, and commits data/mep.json whenever it changes (and sends a
+# phone notification for new vacancies that fit Mariana, see scripts/notify.mjs). GitHub only
 # starts a workflow every 5 minutes at most, so this is how we check every minute.
 set -u
 ROUNDS="${ROUNDS:-4}"
@@ -13,6 +14,7 @@ for ((round = 1; round <= ROUNDS; round++)); do
 
   if node src/main.js; then
     if ! git diff --quiet -- data/mep.json; then
+      node scripts/notify.mjs data/mep.json HEAD || true
       git add data/mep.json
       git commit -q -m "Actualizar vacantes del MEP"
       git push -q || { git pull -q --rebase && git push -q; }
