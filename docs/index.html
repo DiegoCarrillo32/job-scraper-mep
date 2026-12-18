@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1d6b57" />
-  <title>Vacantes para Mariana</title>
+  <title>Vacantes</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,13 +22,32 @@
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
     <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></symbol>
   </svg>
 
+  <!-- Nothing else shows until the user name and password open the data (js/login.js). -->
+  <form id="login" class="panel login" hidden>
+    <h1><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Iniciar sesión</h1>
+    <label>Usuario
+      <input name="user" autocomplete="username" autocapitalize="none" required />
+    </label>
+    <label>Contraseña
+      <input name="password" type="password" autocomplete="current-password" required />
+    </label>
+    <button class="button" type="submit">Entrar</button>
+    <p id="login-msg" class="muted" aria-live="polite"></p>
+  </form>
+
+  <div id="app" hidden>
   <header class="topbar">
     <div class="header-row">
       <h1>Vacantes para Mariana</h1>
-      <button id="help" class="secondary small"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Ver el tour</button>
+      <div class="header-buttons">
+        <button id="help" class="secondary small"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Ver el tour</button>
+        <button id="logout" class="secondary small" aria-label="Salir"><svg class="i" aria-hidden="true"><use href="#i-log-out"/></svg>Salir</button>
+      </div>
     </div>
     <div class="header-row">
       <p id="status" class="muted">Cargando…</p>
@@ -48,6 +67,7 @@
         <li><strong>Postulaciones:</strong> la página no aplica por vos. “Ver y aplicar” te lleva a la oferta y ahí aplicás. “Ya apliqué” solo la guarda en tu lista, en este teléfono, para que no se te olvide.</li>
         <li><strong>Avisos:</strong> podés recibir una notificación en el teléfono cuando aparezca un trabajo nuevo para vos, aunque la página esté cerrada. Se activa en Mi búsqueda.</li>
         <li><strong>Tus datos:</strong> tu CV y los puestos que agregás se quedan en este teléfono. No se suben a ningún lado.</li>
+        <li><strong>Contraseña:</strong> las vacantes se guardan cifradas y solo se ven con el usuario y la contraseña. Este teléfono te recuerda: solo la vuelve a pedir si pasás 30 días sin abrir la página o si tocás “Salir”.</li>
       </ul>
     </details>
     <section class="filters">
@@ -113,6 +133,7 @@
     <button role="tab" data-view="aplicadas"><svg class="i" aria-hidden="true"><use href="#i-circle-check"/></svg>Apliqué <span class="count" id="count-aplicadas"></span></button>
     <button role="tab" data-view="perfil"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Mi búsqueda</button>
   </nav>
+  </div>
 
   <template id="card">
     <article class="card">
