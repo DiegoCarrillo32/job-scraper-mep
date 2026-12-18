@@ -42,7 +42,7 @@ El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la 
 | `docs/js/main.js` | Une todo: datos, vistas y botones. |
 | `docs/js/data.js` | Lee los archivos del repo y llama a la función de Vercel. |
 | `docs/js/matching.js` | `requested` (un puesto de su búsqueda), `related` (encaja con un área de su perfil) u `other`. |
-| `docs/js/searches.js` | "Lo que busco en el MEP": la lista inicial (`config.json` `requested`) y los puestos que ella agrega, guardados en minúsculas. La lista inicial se compara exacta con la especialidad o el puesto (sin mayúsculas ni tildes); lo que ella agrega, como texto contenido. |
+| `docs/js/searches.js` | "Lo que busco en el MEP": la lista inicial (`config.json` `requested`) y los puestos que ella agrega, guardados en minúsculas. La lista inicial se compara exacta con la especialidad o el puesto (sin mayúsculas, tildes ni signos como "/" o ","); lo que ella agrega, por palabras: tienen que estar todas, en cualquier orden, sin contar "de", "del" y parecidas. |
 | `docs/js/cv.js` | Lee el CV (PDF) en el navegador con pdf.js y guarda solo las áreas encontradas. |
 | `docs/js/jobs.js`, `render.js`, `applied.js`, `tour.js` | Tarjetas, dibujo, "Ya apliqué" y el tour guiado. |
 | `docs/js/settings.js` | Repo, rama y tiempos. |
@@ -87,7 +87,7 @@ La página tiene arriba un panel "¿Cómo funciona esta página?" que explica en
 
 ## Lo que busco en el MEP
 
-En **Mi búsqueda**, Mariana ve la lista inicial (`requested` en `config.json`, lo que pidió al principio) y puede agregar puestos propios o quitar los que agregó. Lo suyo se guarda en su navegador (`localStorage` `busquedas-propias`), así que no hace falta ninguna llave de GitHub ni tocar el repo, y vale para ese teléfono o compu. Funciona porque el scraper guarda **todas** las vacantes de todas las regiones; la página decide cuáles son "Lo que buscás". Lo de la lista inicial tiene que ser igual a la Especialidad o la Clase de Puesto; lo que ella agrega basta con que aparezca dentro del puesto o la especialidad (sin importar tildes ni mayúsculas). Al escribir, la página sugiere los puestos que hay hoy en el MEP.
+En **Mi búsqueda**, Mariana ve la lista inicial (`requested` en `config.json`, lo que pidió al principio) y puede agregar puestos propios o quitar los que agregó. Lo suyo se guarda en su navegador (`localStorage` `busquedas-propias`), así que no hace falta ninguna llave de GitHub ni tocar el repo, y vale para ese teléfono o compu. Funciona porque el scraper guarda **todas** las vacantes de todas las regiones; la página decide cuáles son "Lo que buscás". Lo de la lista inicial tiene que ser igual a la Especialidad o la Clase de Puesto, sin contar signos: "Administración / Generalista" también encuentra "Administración, Generalista" o "Administración Generalista". Lo que ella agrega basta con que todas sus palabras estén en el puesto o la especialidad, en cualquier orden y sin contar "de" ni "del" ("labores de oficina" encuentra "Labores Varias De Oficina"). Nada de esto distingue tildes ni mayúsculas. Al escribir, la página sugiere los puestos que hay hoy en el MEP.
 
 Para cambiar la lista inicial para todos los dispositivos, editar `requested` en `config.json`.
 
@@ -149,4 +149,4 @@ Para ver la página local, servir la carpeta `docs/` (p. ej. `npx serve docs`); 
 
 ## Cambiar qué busca
 
-Editar `config.json`: `requested` son los puestos que Mariana pidió (coincidencia exacta con la Especialidad o la Clase de Puesto). Cada área de `profileAreas` tiene `label` (lo que ve Mariana), `cvWords` (palabras que la detectan en el CV) y `jobWords` (partes de palabras en el puesto o la especialidad, sin tildes ni mayúsculas, p. ej. `"secretari"` cubre secretaria y secretariado).
+Editar `config.json`: `requested` son los puestos que Mariana pidió (coincidencia exacta con la Especialidad o la Clase de Puesto, sin contar signos). Cada área de `profileAreas` tiene `label` (lo que ve Mariana), `cvWords` (palabras que la detectan en el CV) y `jobWords` (partes de palabras en el puesto o la especialidad, sin tildes ni mayúsculas, p. ej. `"secretari"` cubre secretaria y secretariado).
