@@ -3,6 +3,13 @@
   "refreshUrl": "",
   "pageUrl": "https://diegocarrillo32.github.io/job-scraper-mep/",
   "ntfyTopic": "vacantes-mariana-e5cbfa275b28",
+  "ane": {
+    "url": "https://www.ane.cr/Puesto",
+    "provincias": {
+      "San José": 1,
+      "Alajuela": 2
+    }
+  },
   "requested": {
     "especialidades": [
       "Labores Varias De Oficina",

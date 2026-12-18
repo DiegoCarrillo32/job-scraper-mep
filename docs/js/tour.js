@@ -14,7 +14,7 @@ const STEPS = [
   {
     target: ".tabs",
     title: "Las secciones, abajo",
-    text: "MEP son las vacantes del portal del MEP. Otras son trabajos fuera del MEP que se buscan cada mañana. Apliqué guarda las que marcaste. Mi búsqueda es lo que buscás y tu CV.",
+    text: "MEP son las vacantes del portal del MEP. Otras son trabajos fuera del MEP: los que se buscan cada mañana y los de ane.cr. Apliqué guarda las que marcaste. Mi búsqueda es lo que buscás y tu CV.",
   },
   {
     target: "#how",
