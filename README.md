@@ -42,7 +42,7 @@ El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la 
 | `docs/js/main.js` | Une todo: datos, vistas y botones. |
 | `docs/js/data.js` | Lee los archivos del repo y llama a la función de Vercel. |
 | `docs/js/matching.js` | `requested` (un puesto de su búsqueda), `related` (encaja con un área de su perfil) u `other`. |
-| `docs/js/searches.js` | "Lo que busco en el MEP": la lista inicial (`config.json` `requested`) y los puestos que ella agrega. |
+| `docs/js/searches.js` | "Lo que busco en el MEP": la lista inicial (`config.json` `requested`) y los puestos que ella agrega, guardados en minúsculas. La lista inicial se compara exacta con la especialidad o el puesto (sin mayúsculas ni tildes); lo que ella agrega, como texto contenido. |
 | `docs/js/cv.js` | Lee el CV (PDF) en el navegador con pdf.js y guarda solo las áreas encontradas. |
 | `docs/js/jobs.js`, `render.js`, `applied.js`, `tour.js` | Tarjetas, dibujo, "Ya apliqué" y el tour guiado. |
 | `docs/js/settings.js` | Repo, rama y tiempos. |
