@@ -1,13 +1,22 @@
 name: Revisar vacantes del MEP
 
+# Each run checks the MEP about 4 times, a minute apart, and when it ends it starts
+# the next run itself (last step), so the checks never stop. GitHub's cron didn't
+# start any run on its own in this repo, so it only stays as a backup. The same step
+# starts ane.yml when its last run is more than 3 hours old.
 on:
   schedule:
-    - cron: "*/5 * * * *" # GitHub's minimum; each run checks ~4 times, a minute apart
+    - cron: "*/5 * * * *" # backup, see above
     - cron: "0 12 * * 1" # weekly keepalive (see the last job)
   workflow_dispatch:
+    inputs:
+      rounds:
+        description: "Revisiones en esta corrida (una por minuto)"
+        default: "1"
 
 permissions:
   contents: write # to commit data/mep.enc.json
+  actions: write # to start the next run
 
 # One run at a time, so two runs never write data/mep.json together.
 concurrency:
@@ -33,9 +42,30 @@ jobs:
       - name: Check the MEP portal every minute
         run: scripts/check-loop.sh
         env:
-          ROUNDS: ${{ github.event_name == 'schedule' && '4' || '1' }}
+          ROUNDS: ${{ github.event_name == 'schedule' && '4' || inputs.rounds || '1' }}
           APP_USER: ${{ secrets.APP_USER }}
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+
+      # Starts the next run. After a failure, only if the run before this one didn't
+      # fail too, so a lasting problem stops here (with GitHub's email) instead of
+      # failing every few minutes.
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          FAILED: ${{ job.status != 'success' }}
+        run: |
+          if [ "$FAILED" = true ]; then
+            before=$(gh api "repos/$REPO/actions/workflows/scrape.yml/runs?status=completed&per_page=1" --jq '.workflow_runs[0].conclusion')
+            [ "$before" = failure ] && { echo "::error::Dos corridas seguidas fallaron; no se arranca la siguiente."; exit 0; }
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/scrape.yml/dispatches" -f ref=main -f "inputs[rounds]=4"
+          last=$(gh api "repos/$REPO/actions/workflows/ane.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // "2000-01-01T00:00:00Z"')
+          if (( $(date +%s) - $(date -d "$last" +%s) > 3 * 3600 )); then
+            gh api -X POST "repos/$REPO/actions/workflows/ane.yml/dispatches" -f ref=main
+            echo "ane.cr: arrancada"
+          fi
 
   # GitHub turns off scheduled workflows in public repos after 60 days without
   # activity. Re-enabling it through the API once a week keeps it running.

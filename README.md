@@ -10,7 +10,7 @@ Todo corre en GitHub Actions y GitHub Pages, gratis en un repo público. Como el
 ## Cómo funciona
 
 ```
-GitHub Actions (cada 5 min, revisa 4 veces, una por minuto)
+GitHub Actions (sin parar: cada corrida revisa 4 veces, una por minuto, y arranca la siguiente)
   └─ src/main.js ── scraper.js ── abre el portal del MEP con Playwright
                  └─ jobsFile.js ── escribe data/mep.json (solo si cambió) → se cifra → commit
 
@@ -51,7 +51,7 @@ El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la 
 | `docs/js/cv.js` | Lee el CV (PDF) en el navegador con pdf.js y guarda solo las áreas encontradas. |
 | `docs/js/jobs.js`, `render.js`, `applied.js`, `tour.js` | Tarjetas, dibujo, "Ya apliqué" y el tour guiado. |
 | `docs/js/settings.js` | Repo, rama y tiempos. |
-| `.github/workflows/scrape.yml` | Programa las revisiones del MEP (y un keepalive semanal para este y `ane.yml`, porque GitHub apaga los cron de repos sin actividad a los 60 días). |
+| `.github/workflows/scrape.yml` | Las revisiones del MEP. Al terminar, cada corrida arranca la siguiente, y también `ane.yml` si su última corrida tiene más de 3 horas: el cron de GitHub nunca arrancó nada solo en este repo, así que queda solo de respaldo. Si dos corridas seguidas fallan, la cadena para (GitHub manda el correo); para volver a arrancarla: Actions → Revisar vacantes del MEP → Run workflow con `rounds` = 4. Tiene un keepalive semanal para este y `ane.yml`, porque GitHub apaga los cron de repos sin actividad a los 60 días. |
 | `.github/workflows/ane.yml` | Revisa ane.cr cada 3 horas, avisa las nuevas y hace commit de `data/ane.enc.json`. |
 | `.github/workflows/externos.yml` | Agrega las ofertas externas que llegan a `data/externos-inbox/` y las avisa. |
 | `.github/workflows/vault.yml` | "Cifrar los datos": se corre una vez a mano para cifrar todo. |
