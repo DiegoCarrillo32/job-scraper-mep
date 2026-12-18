@@ -1,0 +1,36 @@
+name: Cifrar los datos
+
+# Run once by hand, after adding the repo secrets APP_USER and APP_PASSWORD:
+# creates vault.json, encrypts config.json and data/*.json into *.enc.json and
+# removes the readable files from the repo (scripts/vault.mjs setup).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Same group as the MEP check, so they never write at the same time.
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/vault.mjs setup
+        env:
+          APP_USER: ${{ secrets.APP_USER }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- vault.json config.enc.json data/
+          git commit -q -m "Cifrar los datos con la contraseña"
+          for try in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
+          exit 1

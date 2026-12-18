@@ -1,0 +1,49 @@
+name: Agregar ofertas externas
+
+# The daily search of other offers (7:23 AM) sends new offers encrypted to
+# data/externos-inbox/ (scripts/agregar-externos.mjs). This adds them to
+# data/externos.enc.json, removes offers older than 30 days and sends a phone
+# notification for the new ones. A plain data/externos.json (the old way) is
+# taken in the same way and removed from the repo.
+on:
+  push:
+    branches: [main]
+    paths: [data/externos.json, "data/externos-inbox/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # to commit data/externos.enc.json
+
+concurrency:
+  group: externos
+  cancel-in-progress: false
+
+jobs:
+  externos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      APP_USER: ${{ secrets.APP_USER }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add and notify
+        run: |
+          if [ ! -f vault.json ]; then
+            # Not encrypted yet: only notify, as before.
+            node scripts/notify.mjs data/externos.json HEAD~1
+            exit 0
+          fi
+          node scripts/vault.mjs inbox
+          [ -n "$(git status --porcelain -- data/)" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- data/
+          git commit -q -m "Agregar ofertas externas"
+          for try in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
+          exit 1

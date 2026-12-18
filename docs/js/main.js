@@ -1,6 +1,7 @@
 // Page for Mariana. Wires the data, the views, and the buttons together.
 //
-//   data.js      loads config.json, data/mep.json, data/externos.json, data/ane.json; live MEP check
+//   login.js     the login: nothing shows or loads without the user name and password
+//   data.js      loads and opens config.enc.json and data/*.enc.json (vault.js); live MEP check
 //   matching.js  decides which MEP vacancies and ane.cr offers fit her
 //   cv.js        reads her CV (in the browser) to know her profile areas
 //   searches.js  the jobs she wants found (starting list + the ones she adds)
@@ -17,11 +18,13 @@ import { appliedJobs, appliedCount } from "./applied.js";
 import { filterJobs, renderList, fillRegions, renderProfile, renderSearches, formatAgo, byId, icon } from "./render.js";
 import { ownSearches, startingSearches, addSearch, removeSearch } from "./searches.js";
 import { startTour, startTourIfFirstVisit } from "./tour.js";
+import { rememberedKey, askLogin, touch, forget } from "./login.js";
 
 const state = {
   view: "mep", // mep | externo | aplicadas | perfil
   data: null, // { config, mep, external, ane } from the repo
   live: null, // { checkedAt, jobs } from "Revisar ahora"
+  key: null, // opens the encrypted data (login.js)
 };
 
 // ---------- data ----------
@@ -29,10 +32,12 @@ const state = {
 async function refreshFromRepo() {
   try {
     const before = state.data ? new Set(allJobs().map((j) => j.key)) : null;
-    state.data = await loadAll();
+    state.data = await loadAll(state.key);
+    touch();
     if (before) announceNewJobs(allJobs().filter((j) => !before.has(j.key) && j.relevant));
     render();
   } catch (err) {
+    if (err.name === "OperationError") return logout(); // the password changed: log in again
     byId("status").textContent = `No se pudieron cargar las vacantes (${err.message}). Se reintenta en un minuto.`;
   }
 }
@@ -181,6 +186,11 @@ async function onCopyTopic() {
   setTimeout(() => (label.textContent = "Copiar"), 2500);
 }
 
+function logout() {
+  forget();
+  location.reload();
+}
+
 // ---------- start ----------
 
 function showView(view) {
@@ -199,7 +209,10 @@ byId("search-form").addEventListener("submit", onSearchAdded);
 byId("forget-cv").addEventListener("click", () => (forgetCv(), (byId("cv-status").textContent = ""), render()));
 byId("help").addEventListener("click", () => (showView("mep"), startTour()));
 byId("copy-topic").addEventListener("click", onCopyTopic);
+byId("logout").addEventListener("click", logout);
 
+state.key = (await rememberedKey()) ?? (await askLogin(byId("login"), byId("login-msg")));
+byId("app").hidden = false;
 await refreshFromRepo();
 if (state.data) fillFromConfig(state.data.config);
 startTourIfFirstVisit();

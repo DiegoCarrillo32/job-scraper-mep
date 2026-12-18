@@ -1,2 +1,7 @@
 node_modules/
 .env
+# Readable copies of the encrypted files (scripts/vault.mjs). Never commit them.
+/config.json
+/data/mep.json
+/data/ane.json
+/data/externos.json

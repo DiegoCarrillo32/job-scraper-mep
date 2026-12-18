@@ -1,6 +1,7 @@
-// Loads the data files from the repo, and asks the Vercel function for a live check.
+// Loads the data files from the repo (encrypted, see vault.js), and asks the Vercel function for a live check.
 
 import { REPO, BRANCH } from "./settings.js";
+import { decryptJson } from "./vault.js";
 
 const etags = {};
 const cache = {};
@@ -22,12 +23,14 @@ export async function fetchRepoJson(path) {
   }
 }
 
-export async function loadAll() {
+/** Everything the page shows, opened with the key from the login. */
+export async function loadAll(key) {
+  const open = async (path) => decryptJson(key, await fetchRepoJson(path));
   const [config, mep, external, ane] = await Promise.all([
-    fetchRepoJson("config.json"),
-    fetchRepoJson("data/mep.json"),
-    fetchRepoJson("data/externos.json"),
-    fetchRepoJson("data/ane.json").catch(() => ({ jobs: [] })),
+    open("config.enc.json"),
+    open("data/mep.enc.json"),
+    open("data/externos.enc.json").catch(() => ({ jobs: [] })),
+    open("data/ane.enc.json").catch(() => ({ jobs: [] })),
   ]);
   return { config, mep, external, ane };
 }

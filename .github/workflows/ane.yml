@@ -3,13 +3,14 @@ name: Revisar ofertas de ane.cr
 # Every 3 hours, reads the public job list of ane.cr (Agencia Nacional de Empleo,
 # now Brete) and keeps in data/ane.json the offers that fit Mariana's CV
 # (scripts/ane.mjs). New ones that fit send a phone notification (scripts/notify.mjs).
+# The file is encrypted in the repo as data/ane.enc.json (scripts/vault.mjs).
 on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write # to commit data/ane.json
+  contents: write # to commit data/ane.enc.json
 
 concurrency:
   group: ane
@@ -27,16 +28,24 @@ jobs:
           node-version: 22
 
       - name: Read ane.cr
-        run: node scripts/ane.mjs
+        run: |
+          node scripts/vault.mjs open
+          node scripts/ane.mjs
+          node scripts/vault.mjs seal data/ane.json
+        env:
+          APP_USER: ${{ secrets.APP_USER }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
 
       - name: Save and notify
+        env:
+          APP_USER: ${{ secrets.APP_USER }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
         run: |
-          git diff --quiet -- data/ane.json && git ls-files --error-unmatch data/ane.json >/dev/null 2>&1 && exit 0
-          [ -f data/ane.json ] || exit 0
+          [ -n "$(git status --porcelain -- data/ane.enc.json data/ane.json)" ] || exit 0
           node scripts/notify.mjs data/ane.json HEAD || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ane.json
+          git add -A -- data/
           git commit -q -m "Actualizar ofertas de ane.cr"
           for try in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
           exit 1
