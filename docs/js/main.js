@@ -1,10 +1,10 @@
 // Page for Mariana. Wires the data, the views, and the buttons together.
 //
-//   data.js      loads config.json, data/mep.json, data/externos.json; live MEP check
-//   matching.js  decides which MEP vacancies fit her
+//   data.js      loads config.json, data/mep.json, data/externos.json, data/ane.json; live MEP check
+//   matching.js  decides which MEP vacancies and ane.cr offers fit her
 //   cv.js        reads her CV (in the browser) to know her profile areas
 //   searches.js  the jobs she wants found (starting list + the ones she adds)
-//   jobs.js      MEP + external jobs -> one card shape
+//   jobs.js      MEP + external + ane.cr jobs -> one card shape
 //   applied.js   "Ya apliqué" list (localStorage)
 //   render.js    draws everything
 //   tour.js      guided tour
@@ -12,7 +12,7 @@
 import { POLL_MS, LIVE_RESULT_MS } from "./settings.js";
 import { loadAll, checkMepNow } from "./data.js";
 import { activeAreas, savedProfile, readCv, forgetCv } from "./cv.js";
-import { mepToCards, externalToCards } from "./jobs.js";
+import { mepToCards, externalToCards, aneToCards } from "./jobs.js";
 import { appliedJobs, appliedCount } from "./applied.js";
 import { filterJobs, renderList, fillRegions, renderProfile, renderSearches, formatAgo, byId, icon } from "./render.js";
 import { ownSearches, startingSearches, addSearch, removeSearch } from "./searches.js";
@@ -20,7 +20,7 @@ import { startTour, startTourIfFirstVisit } from "./tour.js";
 
 const state = {
   view: "mep", // mep | externo | aplicadas | perfil
-  data: null, // { config, mep, external } from the repo
+  data: null, // { config, mep, external, ane } from the repo
   live: null, // { checkedAt, jobs } from "Revisar ahora"
 };
 
@@ -50,10 +50,12 @@ function currentMep() {
 }
 
 function allJobs() {
-  const { config, mep, external } = state.data;
+  const { config, mep, external, ane } = state.data;
+  const areas = activeAreas(config);
   return [
-    ...mepToCards(currentMep().jobs, mep.portalUrl || config.portalUrl, config, activeAreas(config), ownSearches()),
+    ...mepToCards(currentMep().jobs, mep.portalUrl || config.portalUrl, config, areas, ownSearches()),
     ...externalToCards(external.jobs),
+    ...aneToCards(ane.jobs, config, areas, ownSearches()).filter((j) => j.relevant),
   ];
 }
 

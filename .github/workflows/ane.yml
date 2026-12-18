@@ -1,0 +1,42 @@
+name: Revisar ofertas de ane.cr
+
+# Every 3 hours, reads the public job list of ane.cr (Agencia Nacional de Empleo,
+# now Brete) and keeps in data/ane.json the offers that fit Mariana's CV
+# (scripts/ane.mjs). New ones that fit send a phone notification (scripts/notify.mjs).
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # to commit data/ane.json
+
+concurrency:
+  group: ane
+  cancel-in-progress: false
+
+jobs:
+  ane:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read ane.cr
+        run: node scripts/ane.mjs
+
+      - name: Save and notify
+        run: |
+          git diff --quiet -- data/ane.json && git ls-files --error-unmatch data/ane.json >/dev/null 2>&1 && exit 0
+          [ -f data/ane.json ] || exit 0
+          node scripts/notify.mjs data/ane.json HEAD || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ane.json
+          git commit -q -m "Actualizar ofertas de ane.cr"
+          for try in 1 2 3; do git push -q && exit 0; git pull -q --rebase; done
+          exit 1

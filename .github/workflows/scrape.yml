@@ -43,6 +43,8 @@ jobs:
     permissions:
       actions: write
     steps:
-      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/scrape.yml/enable"
+      - run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/scrape.yml/enable"
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/ane.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}

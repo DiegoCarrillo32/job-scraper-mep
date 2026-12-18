@@ -1,6 +1,6 @@
 # Vacantes para Mariana
 
-Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP y otras ofertas de trabajo, marca a cuáles ya aplicó, actualiza la lista con un botón, agrega los puestos que quiere que se busquen, sube su CV para que se marquen las vacantes que encajan con su perfil, y tiene un tour guiado que se puede volver a ver. Está pensada para el teléfono: las secciones están en una barra abajo (MEP, Otras, Apliqué, Mi búsqueda). Los íconos son de [Lucide](https://lucide.dev), dentro de `docs/index.html`.
+Una página (GitHub Pages) donde Mariana ve las vacantes del portal del MEP, las ofertas de ane.cr (Agencia Nacional de Empleo, ahora Brete) que encajan con su CV y otras ofertas de trabajo, marca a cuáles ya aplicó, actualiza la lista con un botón, agrega los puestos que quiere que se busquen, sube su CV para que se marquen las vacantes que encajan con su perfil, y tiene un tour guiado que se puede volver a ver. Está pensada para el teléfono: las secciones están en una barra abajo (MEP, Otras, Apliqué, Mi búsqueda). Los íconos son de [Lucide](https://lucide.dev), dentro de `docs/index.html`.
 
 - **Página:** https://diegocarrillo32.github.io/job-scraper-mep/
 - **Portal del MEP:** https://apps.mep.go.cr/formulario?shem=rimspwouoe
@@ -14,10 +14,14 @@ GitHub Actions (cada 5 min, revisa 4 veces, una por minuto)
   └─ src/main.js ── scraper.js ── abre el portal del MEP con Playwright
                  └─ jobsFile.js ── escribe data/mep.json (solo si cambió) → commit
 
+GitHub Actions (cada 3 horas)
+  └─ scripts/ane.mjs ── lee la lista pública de ane.cr (San José y Alajuela)
+                     └─ escribe data/ane.json con las que encajan con el CV → commit
+
 Rutina externa (ofertas fuera del MEP) ── escribe data/externos.json → commit
 
 GitHub Pages (rama main, carpeta /docs)
-  ├─ lee config.json, data/mep.json y data/externos.json del repo cada minuto
+  ├─ lee config.json, data/mep.json, data/ane.json y data/externos.json del repo cada minuto
   ├─ decide qué vacantes encajan (docs/js/matching.js) con las áreas de su CV
   └─ botón "Revisar el MEP ahora" ── api/refresh.js en Vercel (opcional)
 ```
@@ -31,6 +35,7 @@ El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la 
 | `src/jobsFile.js` | Lee y escribe `data/mep.json`; mantiene `firstSeen` para marcar las nuevas. |
 | `src/main.js` | Una revisión completa (Actions). |
 | `scripts/check-loop.sh` | Lo usa Actions: repite la revisión cada minuto y hace commit si hay cambios. |
+| `scripts/ane.mjs` | Lee la lista de ane.cr y guarda en `data/ane.json` las ofertas que encajan con el CV. |
 | `scripts/notify.mjs` | Avisos al teléfono (ntfy) de trabajos nuevos que encajan. |
 | `api/refresh.js` + `vercel.json` | Función de Vercel para el botón "Revisar el MEP ahora". |
 | `docs/index.html`, `docs/styles.css` | La página. |
@@ -41,7 +46,17 @@ El servidor solo junta datos crudos; decidir qué encaja con Mariana pasa en la 
 | `docs/js/cv.js` | Lee el CV (PDF) en el navegador con pdf.js y guarda solo las áreas encontradas. |
 | `docs/js/jobs.js`, `render.js`, `applied.js`, `tour.js` | Tarjetas, dibujo, "Ya apliqué" y el tour guiado. |
 | `docs/js/settings.js` | Repo, rama y tiempos. |
-| `.github/workflows/scrape.yml` | Programa las revisiones (y un keepalive semanal, porque GitHub apaga los cron de repos sin actividad a los 60 días). |
+| `.github/workflows/scrape.yml` | Programa las revisiones del MEP (y un keepalive semanal para este y `ane.yml`, porque GitHub apaga los cron de repos sin actividad a los 60 días). |
+| `.github/workflows/ane.yml` | Revisa ane.cr cada 3 horas, avisa las nuevas y hace commit de `data/ane.json`. |
+
+### ane.cr
+
+[ane.cr](https://www.ane.cr/Puesto) (la Agencia Nacional de Empleo, que se está pasando a Brete.cr) tiene la lista de empleos pública: título, ocupación, empresa, plazas, fecha y lugar, 10 por página y de la más nueva a la más vieja. Es HTML del servidor, así que `scripts/ane.mjs` la lee con `fetch`, sin navegador. Solo el detalle de cada oferta y el botón para aplicar piden cuenta, así que no hay enlace directo a cada una: "Ver y aplicar" abre la lista de ane.cr filtrada por la provincia y el área de la oferta, donde sale entre las primeras.
+
+- Recorre las 30 áreas de ane.cr (`Cat`) en las provincias de `config.json` `ane.provincias` (San José y Alajuela), y después la provincia entera, porque algunas ofertas no tienen área (esas enlazan a la lista de la provincia). Son unas 230 páginas con una pausa entre cada una.
+- Se queda con las que encajan con cualquier área de `profileAreas` o con un puesto de `requested` (`classifyText` en `docs/js/matching.js`). La página después muestra solo las de las áreas activas de Mariana y las que coinciden con lo que ella agregó.
+- Las que ya no salen en ane.cr se quitan. Si alguna página falla, no escribe nada y quedan los datos anteriores.
+- El `id` es un hash de empresa, título, ocupación, fecha y lugares (ane.cr no muestra un número de oferta sin cuenta).
 
 ### Por qué Playwright y no una API
 
@@ -61,6 +76,7 @@ Para activarlo: en Vercel, **Add New → Project**, importar este repo (la confi
 Avisos con [ntfy](https://ntfy.sh): gratis, sin cuenta, y llegan aunque la página esté cerrada. Mariana instala la app ntfy y se suscribe al tema `ntfyTopic` de `config.json` (la página le muestra los pasos en **Mi búsqueda**). `scripts/notify.mjs` manda los avisos:
 
 - **MEP:** `check-loop.sh` lo corre antes de cada commit de `data/mep.json` y avisa las vacantes nuevas que coinciden con la lista inicial (`requested`) o con las áreas del CV en `defaultAreas`. Lo que Mariana agrega en su teléfono no llega al servidor, así que no cuenta para los avisos; para que cuente, agregarlo a `requested`.
+- **ane.cr:** `.github/workflows/ane.yml` lo corre antes de cada commit de `data/ane.json` y avisa las nuevas que encajan con `requested` o `defaultAreas`. La primera vez (cuando el archivo todavía no existe) no avisa nada.
 - **Otras ofertas:** `.github/workflows/notify-externos.yml` corre cuando un push cambia `data/externos.json` y avisa todas las nuevas (ya vienen elegidas para su CV).
 
 Más de 3 nuevas a la vez van en un solo aviso. Tocar el aviso abre la página (`pageUrl`). El tema es público para quien sepa el nombre: no mandar datos personales por ahí. Si se vacía `ntfyTopic`, no se avisa nada.

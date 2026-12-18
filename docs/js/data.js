@@ -23,12 +23,13 @@ export async function fetchRepoJson(path) {
 }
 
 export async function loadAll() {
-  const [config, mep, external] = await Promise.all([
+  const [config, mep, external, ane] = await Promise.all([
     fetchRepoJson("config.json"),
     fetchRepoJson("data/mep.json"),
     fetchRepoJson("data/externos.json"),
+    fetchRepoJson("data/ane.json").catch(() => ({ jobs: [] })),
   ]);
-  return { config, mep, external };
+  return { config, mep, external, ane };
 }
 
 /** Checks the MEP portal right now (takes about 20-40 seconds). */
